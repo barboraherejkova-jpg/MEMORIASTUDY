@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>MEMORIA</title>
+<meta name="claude:search" content="MEMORIA je studijní zápisník v češtině: sešity a složky, psaní klávesnicí i perem, matematické znaky, nahrávání PDF, vkládání fotek a vlastní kartičky. Rozhraní v češtině, angličtině, němčině, ukrajinštině a vietnamštině. Minimalistický vzhled s volitelnou barvou a světlým nebo černým pozadím.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{--bg:color-mix(in srgb,var(--acc) 4%,#fff);--panel:color-mix(in srgb,var(--acc) 9%,#fff);--paper:#fff;--ink:#1c1e24;--mute:#676b76;--line:#e1e3e8;--rule:#cfd6e4;--acc:#2f5fd0;--on:#fff;--tint:color-mix(in srgb,var(--acc) 11%,var(--paper));--ui:Figtree,system-ui,sans-serif;--serif:Literata,Georgia,serif}
+:root[data-base="black"]{--bg:color-mix(in srgb,var(--acc) 6%,#000);--panel:color-mix(in srgb,var(--acc) 11%,#050506);--paper:#141417;--ink:#ececf0;--mute:#9a9ea9;--line:#2a2b31;--rule:#2f313a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:7px 12px;min-height:36px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+button.on{background:var(--tint);border-color:var(--acc)}
+button.ghost{border-color:transparent;background:transparent}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=password],input[type=search],select,textarea.field{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.2;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#welcome{min-height:100%;display:grid;place-content:center;justify-items:center;gap:18px;padding:32px 20px;text-align:center}
+#welcome p{font-size:17px}
+#wNote{font-size:13px!important}
+.err{color:#c8382f;min-height:1.4em;margin:0}
+.duo{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#welcome h1{font-size:clamp(40px,11vw,88px);letter-spacing:.14em;margin-right:-.14em;font-weight:400}
+#welcome p{margin:0;max-width:44ch;color:var(--mute)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sw{width:38px;height:38px;min-height:0;border-radius:50%;padding:0;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.sw.on{background:var(--c);box-shadow:0 0 0 3px var(--ink)}
+#wLang{gap:4px;max-width:460px}
+#wLang button{font-size:13px;min-height:32px;padding:4px 10px}
+.card-form{display:grid;gap:14px;width:min(380px,100%);justify-items:center}
+</style>
+<section id="welcome">
+  <h1>MEMORIA</h1>
+  <p id="wText"></p>
+  <div id="wForm" class="card-form"></div>
+  <p id="wNote"></p>
+  <div id="wLang" class="duo" role="group" aria-label="Jazyk / Language"></div>
+</section>
+
+<style>
+#app{display:grid;grid-template-columns:260px minmax(0,1fr);height:100vh;height:100dvh}
+#side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{font:400 20px var(--serif);letter-spacing:.14em;padding:16px 14px 10px;display:flex;gap:8px;align-items:center}
+#topbar{display:flex;gap:8px;align-items:center;max-width:900px;margin:0 auto;padding:14px clamp(14px,4vw,36px) 0}
+#topbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:9px 16px}
+#topbar .brand{display:none;padding:0;font-size:15px}
+.float{position:fixed;z-index:15;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 90px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 10px 30px #0004}
+.fhead{display:flex;justify-content:space-between;align-items:center;cursor:move;touch-action:none}
+button.x{min-height:30px;width:30px;padding:0;font-size:18px}
+.float input[type=text]{font-size:18px}
+.float output{font:600 22px var(--serif);text-align:right;overflow-wrap:anywhere}
+.calc{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.calc button{padding:4px 0}
+.float canvas{width:100%;border:1px solid var(--line);border-radius:6px}
+.ruler,.prot{position:fixed;z-index:14;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none;color:#1c1e24;font:11px var(--ui)}
+.ruler{width:586px;height:56px;background:#fff3c4cc;border:1px solid #8a7a30;border-radius:4px}
+.ruler svg,.prot svg{display:block;overflow:visible}
+.ruler path,.prot path{stroke:#1c1e24;stroke-width:1;fill:none}
+.ruler text,.prot text{text-anchor:middle;fill:#1c1e24;font-size:11px}
+.prot .body{fill:#cfe6ffb0;stroke:#4a6f99}
+.prot .arm{stroke:var(--acc);stroke-width:2.5}
+.prot .knob{fill:var(--acc);fill-opacity:.55;stroke:var(--acc);cursor:grab;touch-action:none}
+.rbar{display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px}
+.ruler .rbar{position:absolute;right:12px;bottom:2px}
+.rbar button{min-height:24px;height:24px;width:28px;padding:0;background:#fff;color:#1c1e24;font-size:15px}
+.prot .rbar{margin-top:6px}
+.prot .rbar b{background:#fff;border-radius:6px;padding:2px 8px}
+.turn{touch-action:none;cursor:grab}
+#toolsBtn{width:42px;height:42px;border-radius:50%;padding:0;flex:none;font-size:19px}
+#account{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-content:center;flex:none;color:var(--acc)}
+#account svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+#tree{flex:1;overflow:auto;padding:4px 8px}
+.node{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;min-height:34px}
+.node:hover{background:var(--paper)}
+.node.on{background:var(--tint);font-weight:600}
+.node span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ico{width:12px;height:15px;border-radius:2px;flex:none;background:var(--acc)}
+.ico.f{height:11px;width:14px;background:transparent;border:2px solid var(--mute);border-top-width:4px}
+.sidefoot{padding:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#main{overflow:auto;min-width:0;min-height:0}
+.wrap{max-width:900px;margin:0 auto;padding:12px clamp(14px,4vw,36px) 80px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.top h2{font-size:28px;flex:1;min-width:160px}
+.crumbs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;font-size:13px;color:var(--mute)}
+.crumbs button{min-height:28px;padding:2px 6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+#menuBtn{display:none}
+#scrim{display:none}
+@media(max-width:820px){
+ #app{grid-template-columns:minmax(0,1fr)}
+ #side{position:fixed;z-index:30;inset:0 auto 0 0;width:min(290px,85vw);transform:translateX(-102%);transition:transform .2s;visibility:hidden}
+ #app.open #side{transform:none;visibility:visible}
+ #app.open #scrim{display:block;position:fixed;inset:0;background:#0007;z-index:20}
+ #menuBtn{display:inline-block}
+ #topbar .brand{display:flex}
+ #topbar .brand b{display:none;font-weight:400}
+}
+@media(min-width:560px) and (max-width:820px){
+ #topbar .brand b{display:inline}
+}
+</style>
+<style>
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:26px 18px}
+.book{position:relative;aspect-ratio:3/4;border:0;border-radius:4px 12px 12px 4px;background:var(--c,var(--acc));color:#fff;padding:0;text-align:left;box-shadow:inset 10px 0 0 #0003}
+.book::after{content:"";position:absolute;top:0;bottom:0;right:16px;width:6px;background:#0002}
+.book:hover{transform:translateY(-3px)}
+.book b{position:absolute;left:18px;right:12px;top:22px;background:#fff;color:#1c1e24;border-radius:3px;padding:8px;font:600 14px/1.25 var(--serif);overflow-wrap:anywhere;max-height:65%;overflow:hidden;z-index:1}
+.book small{position:absolute;left:20px;bottom:12px}
+.folders{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.folders button{display:flex;gap:10px;align-items:center;padding:10px 16px}
+.rows{display:grid;border-top:1px solid var(--line)}
+.row{display:flex;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;padding:12px 4px;width:100%}
+.row:hover{background:var(--tint)}
+.row b{flex:1;font-weight:600;overflow-wrap:anywhere}
+.row small{color:var(--mute);white-space:nowrap}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--mute)}
+section.group{margin-bottom:30px}
+section.group h3{font-size:18px;margin-bottom:10px}
+</style>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar select{width:auto;min-height:36px}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.dot{width:30px;height:30px;min-height:0;border-radius:50%;padding:0;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.dot.on{background:var(--c);box-shadow:0 0 0 2px var(--ink)}
+.title-in{font:600 26px var(--serif);border:0;background:transparent;width:100%;padding:6px 0}
+#mathPanel{border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px;background:var(--paper)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.keys{display:flex;flex-wrap:wrap;gap:4px}
+.keys button{min-width:40px;font-size:17px;padding:4px 8px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.paper{position:relative;background-color:var(--paper);border:1px solid var(--line);border-radius:4px;margin:12px auto 0;max-width:760px;overflow:hidden}
+.paper.lined{background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 -7px}
+.paper.grid{background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:16px 16px}
+.paper textarea{display:block;width:100%;border:0;background:transparent;resize:none;overflow:hidden;font:17px/32px var(--serif);padding:32px 48px;outline:0}
+@media(max-width:620px){.paper textarea{padding:32px 14px}}
+.size{width:32px;min-height:32px;height:32px;padding:0;display:grid;place-content:center}
+.size i{display:block;border-radius:50%;background:currentColor}
+mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px}
+.row.hit{display:grid;gap:3px}
+.drop{outline:2px dashed var(--acc);outline-offset:3px}
+.paper canvas{position:absolute;left:0;top:0;pointer-events:none}
+.paper textarea{position:relative}
+.pics,.grips{position:absolute;left:0;top:0;pointer-events:none}
+.pic,.grip{position:absolute}
+.pic img{width:100%;height:100%;display:block}
+.pic span{display:grid;place-content:center;height:100%;border:1px dashed var(--mute);color:var(--mute);font-size:13px;text-align:center;overflow:hidden}
+.grips{display:none}
+.paper.arrange .grips{display:block}
+.paper.arrange{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.paper.arrange textarea{pointer-events:none}
+.grip{pointer-events:auto;touch-action:none;cursor:move;border:2px dashed var(--acc)}
+.grip button{position:absolute;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--acc);border-color:var(--acc);color:var(--on);font-size:19px;touch-action:none}
+.grip .corner{right:-2px;bottom:-2px;cursor:nwse-resize}
+.grip .del{right:-2px;top:-2px}
+.paper.draw canvas{pointer-events:auto;touch-action:none;cursor:crosshair}
+.paper.draw{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.paper.draw textarea{pointer-events:none}
+.status{font-size:13px;color:var(--mute)}
+.zoombox{overflow-x:auto;margin-top:12px}
+@media(max-width:620px){.bar{flex-wrap:nowrap;overflow-x:auto}.bar>*{flex:none}}
+.zoomer{margin:0 auto;overflow:hidden}
+.zoomer .paper{margin:0;transform-origin:0 0}
+#app.focus{grid-template-columns:minmax(0,1fr)}
+#app.focus #side,#app.focus #topbar,#app.focus #view>:not(.bar):not(#mathPanel):not(.zoombox){display:none}
+#app.focus .wrap{max-width:none;padding:0 8px 40px}
+</style>
+<style>
+.flip{perspective:1200px;border:0;background:transparent;padding:0;width:100%;height:min(340px,52vh);display:block}
+.flip>div{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.flip.back>div{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:14px;background:var(--paper);display:flex;padding:24px;overflow:auto;font:22px/1.45 var(--serif);text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+.face span{margin:auto}
+.face.b{transform:rotateY(180deg);background:var(--tint);font-size:19px}
+.progress{height:6px;border-radius:3px;background:var(--line);margin:10px 0 18px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--acc)}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px}
+.opt.good{border:2px solid #2f8a55;background:color-mix(in srgb,#2f8a55 18%,var(--paper));opacity:1}
+.opt.bad{border:2px solid #c8382f;background:color-mix(in srgb,#c8382f 18%,var(--paper));opacity:1}
+.pdfpage{display:block;width:100%;background:#fff;border:1px solid var(--line);margin-bottom:12px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);width:min(440px,calc(100vw - 24px));padding:22px;max-height:88vh}
+dialog::backdrop{background:#0008}
+dialog form{display:grid;gap:14px}
+dialog h3{font-size:21px}
+dialog label{display:grid;gap:5px;font-weight:600}
+.dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}
+#toast button{background:transparent;border-color:currentColor;color:inherit}
+</style>
+<div id="app" hidden>
+  <nav id="side" aria-label="Složky a sešity">
+    <div class="brand">MEMORIA</div>
+    <div id="tree"></div>
+    <div class="sidefoot">
+      <claude-share></claude-share>
+      <span class="status" id="save" role="status"></span>
+    </div>
+  </nav>
+  <div id="scrim"></div>
+  <main id="main">
+    <div id="topbar">
+      <button id="menuBtn">Menu</button>
+      <div class="brand"><b>MEMORIA</b></div>
+      <input type="search" id="search" placeholder="Hledat v sešitech" aria-label="Hledat slova ve všech sešitech">
+      <button id="toolsBtn" aria-label="Nástroje" title="Nástroje">✨</button>
+      <button id="account" aria-label="Můj účet" title="Můj účet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="pdfIn" accept="application/pdf,.pdf" multiple hidden>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){
+    if(v==null||v===false)continue;
+    if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='class')e.className=v;
+    else if(k==='style')e.style.cssText=v;
+    else if(k in e&&k!=='list')e[k]=v;
+    else e.setAttribute(k,v);
+  }
+  e.append(...kids.flat().filter(x=>x!=null&&x!==false));
+  return e;
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const COLORS={cervena:['Červená','#c8382f'],oranzova:['Oranžová','#b85c0c'],zluta:['Žlutá','#e3b413'],zelena:['Zelená','#2b7d4e'],modra:['Modrá','#2f5fd0'],fialova:['Fialová','#7447c4'],ruzova:['Růžová','#c23f7c'],hneda:['Hnědá','#82573a']};
+const COVERS={...COLORS,bila:['Bílá','#f4f4f2'],cerna:['Černá','#202126']};
+const cover=k=>(COVERS[k]||COVERS.modra)[1];
+const TEMPLATES={lined:'Linkovaný',blank:'Nelinkovaný',grid:'Kostičkovaný'};
+
+let db=null,assets=null,downloads=null,base='',user='',loaded=false;
+let items=new Map();
+const DEFAULTS={login:'',bio:'',color:'ruzova',base:'white',salt:'',hash:''};
+let settings={...DEFAULTS};
+let route={v:'folder',id:null},entered=false,cleanup=null;
+
+/* ---------- ukládání ---------- */
+const LS={
+  get(k){try{return JSON.parse(localStorage.getItem('memoria:'+k))}catch{return null}},
+  set(k,v){try{localStorage.setItem('memoria:'+k,JSON.stringify(v))}catch{}},
+  del(k){try{localStorage.removeItem('memoria:'+k)}catch{}}
+};
+/* ---------- jazyky ---------- */
+// klíčem je český text; pořadí překladů: en, de, uk, vi
+const LANGS={cs:['Čeština','cs-CZ'],en:['English','en-GB'],de:['Deutsch','de-DE'],uk:['Українська','uk-UA'],vi:['Tiếng Việt','vi-VN']};
+let lang=LANGS[LS.get('lang')]?LS.get('lang'):'cs';
+const TR={
+'Červená':['Red','Rot','Червоний','Đỏ'],
+'Oranžová':['Orange','Orange','Помаранчевий','Cam'],
+'Žlutá':['Yellow','Gelb','Жовтий','Vàng'],
+'Zelená':['Green','Grün','Зелений','Xanh lá'],
+'Modrá':['Blue','Blau','Синій','Xanh dương'],
+'Fialová':['Purple','Lila','Фіолетовий','Tím'],
+'Růžová':['Pink','Rosa','Рожевий','Hồng'],
+'Hnědá':['Brown','Braun','Коричневий','Nâu'],
+'Bílá':['White','Weiß','Білий','Trắng'],
+'Černá':['Black','Schwarz','Чорний','Đen'],
+'Linkovaný':['Lined','Liniert','У лінійку','Kẻ ngang'],
+'Nelinkovaný':['Blank','Blanko','Чистий','Giấy trơn'],
+'Kostičkovaný':['Grid','Kariert','У клітинку','Kẻ ô'],
+'Ukládám…':['Saving…','Speichert…','Зберігаю…','Đang lưu…'],
+'Uloženo':['Saved','Gespeichert','Збережено','Đã lưu'],
+'Neuloženo':['Not saved','Nicht gespeichert','Не збережено','Chưa lưu'],
+'Úložiště je plné. Smaž starší sešity nebo PDF.':['Storage is full. Delete older notebooks or PDFs.','Der Speicher ist voll. Lösche ältere Hefte oder PDFs.','Сховище заповнене. Видали старі зошити або PDF.','Bộ nhớ đã đầy. Hãy xóa bớt vở hoặc PDF cũ.'],
+'Nepodařilo se uložit.':['Could not save.','Speichern fehlgeschlagen.','Не вдалося зберегти.','Không lưu được.'],
+'Zkusit znovu':['Try again','Erneut versuchen','Спробувати ще раз','Thử lại'],
+'Účet i zápisky se ukládají v tomto prohlížeči. Na jiném zařízení je neuvidíš.':['Your account and notes are stored in this browser. You will not see them on another device.','Konto und Notizen werden in diesem Browser gespeichert. Auf einem anderen Gerät siehst du sie nicht.','Обліковий запис і нотатки зберігаються в цьому браузері. На іншому пристрої ти їх не побачиш.','Tài khoản và ghi chú được lưu trong trình duyệt này. Bạn sẽ không thấy chúng trên thiết bị khác.'],
+'vítej ve světě tvého učení':['welcome to your world of learning','willkommen in deiner Lernwelt','ласкаво просимо у світ твого навчання','chào mừng đến thế giới học tập của bạn'],
+'přihlášení':['log in','anmelden','вхід','đăng nhập'],
+'registrace':['sign up','registrieren','реєстрація','đăng ký'],
+'Načítám…':['Loading…','Lädt…','Завантаження…','Đang tải…'],
+'Přihlašovací jméno':['Username','Benutzername','Ім’я користувача','Tên đăng nhập'],
+'Heslo':['Password','Passwort','Пароль','Mật khẩu'],
+'Heslo (aspoň 6 znaků)':['Password (at least 6 characters)','Passwort (mind. 6 Zeichen)','Пароль (щонайменше 6 символів)','Mật khẩu (ít nhất 6 ký tự)'],
+'Heslo znovu':['Repeat password','Passwort wiederholen','Пароль ще раз','Nhập lại mật khẩu'],
+'Uložit nové heslo':['Save new password','Neues Passwort speichern','Зберегти новий пароль','Lưu mật khẩu mới'],
+'Zaregistrovat se':['Create account','Konto erstellen','Зареєструватися','Tạo tài khoản'],
+'Přihlásit se':['Log in','Anmelden','Увійти','Đăng nhập'],
+'nové heslo':['new password','neues Passwort','новий пароль','mật khẩu mới'],
+'Něco se nepovedlo. Zkus to znovu.':['Something went wrong. Try again.','Etwas ist schiefgelaufen. Versuch es noch einmal.','Щось пішло не так. Спробуй ще раз.','Đã xảy ra lỗi. Hãy thử lại.'],
+'Zpět':['Back','Zurück','Назад','Quay lại'],
+'Zapomenuté heslo':['Forgot password','Passwort vergessen','Забули пароль','Quên mật khẩu'],
+'Napiš přihlašovací jméno.':['Enter your username.','Gib deinen Benutzernamen ein.','Введи ім’я користувача.','Hãy nhập tên đăng nhập.'],
+'Hesla se neshodují.':['The passwords do not match.','Die Passwörter stimmen nicht überein.','Паролі не збігаються.','Mật khẩu không khớp.'],
+'Už máš registraci. Použij přihlášení.':['You already have an account. Please log in.','Du hast schon ein Konto. Bitte melde dich an.','Ти вже маєш обліковий запис. Увійди.','Bạn đã có tài khoản. Hãy đăng nhập.'],
+'Tohle jméno už je obsazené.':['This username is already taken.','Dieser Name ist schon vergeben.','Це ім’я вже зайняте.','Tên này đã có người dùng.'],
+'Špatné jméno nebo heslo.':['Wrong username or password.','Falscher Name oder falsches Passwort.','Неправильне ім’я або пароль.','Sai tên đăng nhập hoặc mật khẩu.'],
+'vyber si barvy svého světa':['choose the colours of your world','wähle die Farben deiner Welt','обери кольори свого світу','chọn màu cho thế giới của bạn'],
+'Změnit je můžeš kdykoliv v účtu.':['You can change them any time in your account.','Du kannst sie jederzeit im Konto ändern.','Їх можна будь-коли змінити в обліковому записі.','Bạn có thể đổi bất cứ lúc nào trong tài khoản.'],
+'Vstoupit':['Enter','Los geht’s','Увійти','Vào'],
+'Poslední změny se ještě neuložily, zkus to za chvíli.':['Your latest changes are not saved yet, try again in a moment.','Die letzten Änderungen sind noch nicht gespeichert, versuch es gleich noch einmal.','Останні зміни ще не збереглися, спробуй за мить.','Thay đổi mới nhất chưa được lưu, hãy thử lại sau giây lát.'],
+'Zápisky se teď nepodařilo načíst. Zkontroluj připojení.':['Your notes could not be loaded. Check your connection.','Die Notizen konnten nicht geladen werden. Prüfe die Verbindung.','Не вдалося завантажити нотатки. Перевір з’єднання.','Không tải được ghi chú. Hãy kiểm tra kết nối.'],
+'Bílé pozadí':['White background','Weißer Hintergrund','Білий фон','Nền trắng'],
+'Černé pozadí':['Black background','Schwarzer Hintergrund','Чорний фон','Nền đen'],
+'Zrušit':['Cancel','Abbrechen','Скасувати','Hủy'],
+'Zavřít':['Close','Schließen','Закрити','Đóng'],
+'např. 2. ročník':['e.g. Year 2','z. B. 2. Klasse','напр. 2 курс','vd: Năm 2'],
+'např. Matematika':['e.g. Maths','z. B. Mathe','напр. Математика','vd: Toán'],
+'Nová podsložka':['New subfolder','Neuer Unterordner','Нова підпапка','Thư mục con mới'],
+'Nová složka':['New folder','Neuer Ordner','Нова папка','Thư mục mới'],
+'Nový sešit':['New notebook','Neues Heft','Новий зошит','Vở mới'],
+'Název':['Name','Name','Назва','Tên'],
+'Šablona papíru':['Paper template','Papiervorlage','Шаблон паперу','Mẫu giấy'],
+'Barva obálky':['Cover colour','Umschlagfarbe','Колір обкладинки','Màu bìa'],
+'Vytvořit':['Create','Erstellen','Створити','Tạo'],
+'Bez názvu':['Untitled','Ohne Namen','Без назви','Chưa đặt tên'],
+'Šablona pro nové zápisky':['Template for new notes','Vorlage für neue Notizen','Шаблон для нових нотаток','Mẫu cho ghi chú mới'],
+'Umístění':['Location','Ort','Розташування','Vị trí'],
+'Upravit':['Edit','Bearbeiten','Редагувати','Sửa'],
+'Smazat…':['Delete…','Löschen…','Видалити…','Xóa…'],
+'Uložit':['Save','Speichern','Зберегти','Lưu'],
+'Smazat?':['Delete?','Löschen?','Видалити?','Xóa?'],
+'Smazat':['Delete','Löschen','Видалити','Xóa'],
+'Opravdu smazat „{name}“ i se vším, co je uvnitř? Tohle nejde vrátit.':['Really delete “{name}” and everything inside it? This cannot be undone.','„{name}“ mit allem, was darin ist, wirklich löschen? Das lässt sich nicht rückgängig machen.','Справді видалити «{name}» разом з усім вмістом? Це не можна скасувати.','Xóa “{name}” cùng mọi thứ bên trong? Không thể hoàn tác.'],
+'Opravdu smazat „{name}“ i se všemi zápisky, PDF a kartičkami? Tohle nejde vrátit.':['Really delete “{name}” with all its notes, PDFs and cards? This cannot be undone.','„{name}“ mit allen Notizen, PDFs und Karten wirklich löschen? Das lässt sich nicht rückgängig machen.','Справді видалити «{name}» з усіма нотатками, PDF і картками? Це не можна скасувати.','Xóa “{name}” cùng toàn bộ ghi chú, PDF và thẻ? Không thể hoàn tác.'],
+'Opravdu smazat „{name}“? Tohle nejde vrátit.':['Really delete “{name}”? This cannot be undone.','„{name}“ wirklich löschen? Das lässt sich nicht rückgängig machen.','Справді видалити «{name}»? Це не можна скасувати.','Xóa “{name}”? Không thể hoàn tác.'],
+'Můj účet':['My account','Mein Konto','Мій обліковий запис','Tài khoản của tôi'],
+'Přihlašovací jméno: ':['Username: ','Benutzername: ','Ім’я користувача: ','Tên đăng nhập: '],
+'O mně':['About me','Über mich','Про мене','Giới thiệu'],
+'např. mám ráda sport':['e.g. I love sport','z. B. Ich mag Sport','напр. люблю спорт','vd: mình thích thể thao'],
+'Barvy':['Colours','Farben','Кольори','Màu sắc'],
+'Jazyk':['Language','Sprache','Мова','Ngôn ngữ'],
+'Odhlásit se':['Log out','Abmelden','Вийти','Đăng xuất'],
+'Můj svět učení':['My world of learning','Meine Lernwelt','Мій світ навчання','Thế giới học tập của tôi'],
+'Můj svět':['My world','Meine Welt','Мій світ','Thế giới của tôi'],
+'Svět učení: {name}':['World of learning: {name}','Lernwelt: {name}','Світ навчання: {name}','Thế giới học tập: {name}'],
+'Přesunuto: {name}':['Moved: {name}','Verschoben: {name}','Переміщено: {name}','Đã chuyển: {name}'],
+'Přesunout „{name}“':['Move “{name}”','„{name}“ verschieben','Перемістити «{name}»','Chuyển “{name}”'],
+'Kam':['Where to','Wohin','Куди','Đến đâu'],
+'Přesunout':['Move','Verschieben','Перемістити','Di chuyển'],
+'Sdílet v PDF':['Share as PDF','Als PDF teilen','Поділитися PDF','Chia sẻ PDF'],
+'Zatím je tu prázdno. Založ si první sešit pro některý předmět.':['Nothing here yet. Create your first notebook for a subject.','Hier ist noch nichts. Leg dein erstes Heft für ein Fach an.','Тут поки порожньо. Створи перший зошит для якогось предмета.','Chưa có gì. Hãy tạo vở đầu tiên cho một môn học.'],
+'Zápisek':['Note','Notiz','Нотатка','Ghi chú'],
+'Nový zápisek':['New note','Neue Notiz','Нова нотатка','Ghi chú mới'],
+'Nahrát PDF ze souborů / Disku':['Upload PDF from files / Drive','PDF aus Dateien / Drive hochladen','Завантажити PDF з файлів / Диска','Tải PDF từ tệp / Drive'],
+'Vlastní kartičky':['My flashcards','Eigene Karteikarten','Власні картки','Thẻ ghi nhớ của tôi'],
+'Zápisky':['Notes','Notizen','Нотатки','Ghi chú'],
+'Zatím žádný zápisek.':['No notes yet.','Noch keine Notiz.','Поки немає нотаток.','Chưa có ghi chú.'],
+'PDF soubory':['PDF files','PDF-Dateien','PDF-файли','Tệp PDF'],
+'Nahraj skripta nebo prezentaci v PDF. Soubor sem můžeš i přetáhnout.':['Upload course notes or slides as PDF. You can also drag the file here.','Lade ein Skript oder eine Präsentation als PDF hoch. Du kannst die Datei auch hierher ziehen.','Завантаж конспект або презентацію в PDF. Файл можна також перетягнути сюди.','Tải giáo trình hoặc bài trình chiếu dạng PDF. Bạn cũng có thể kéo tệp vào đây.'],
+'Kartičky':['Flashcards','Karteikarten','Картки','Thẻ ghi nhớ'],
+'Zatím žádné. Přidej je tlačítkem Vlastní kartičky.':['None yet. Add them with the My flashcards button.','Noch keine. Füge sie mit „Eigene Karteikarten“ hinzu.','Поки немає. Додай їх кнопкою «Власні картки».','Chưa có. Thêm bằng nút Thẻ ghi nhớ của tôi.'],
+'kvíz':['quiz','Quiz','тест','đố vui'],
+'kartičky':['flashcards','Karten','картки','thẻ'],
+'Základní':['Basic','Grundlagen','Основні','Cơ bản'],
+'Mocniny a indexy':['Powers and indices','Potenzen und Indizes','Степені та індекси','Lũy thừa và chỉ số'],
+'Řecká':['Greek','Griechisch','Грецькі','Hy Lạp'],
+'Množiny a logika':['Sets and logic','Mengen und Logik','Множини й логіка','Tập hợp và logic'],
+'Analýza':['Calculus','Analysis','Аналіз','Giải tích'],
+'Geometrie a šipky':['Geometry and arrows','Geometrie und Pfeile','Геометрія та стрілки','Hình học và mũi tên'],
+'zlomek':['fraction','Bruch','дріб','phân số'],
+'Převádět při psaní: ':['Convert while typing: ','Beim Tippen umwandeln: ','Перетворювати під час набору: ','Tự chuyển khi gõ: '],
+' (a mezerník)':[' (then space)',' (dann Leertaste)',' (і пробіл)',' (rồi dấu cách)'],
+'Načítám zápisek…':['Loading note…','Notiz wird geladen…','Завантажую нотатку…','Đang tải ghi chú…'],
+'Zápisek se nepodařilo načíst. ':['The note could not be loaded. ','Die Notiz konnte nicht geladen werden. ','Не вдалося завантажити нотатку. ','Không tải được ghi chú. '],
+'Název zápisku':['Note title','Titel der Notiz','Назва нотатки','Tiêu đề ghi chú'],
+'Začni psát…':['Start writing…','Schreib los…','Почни писати…','Bắt đầu viết…'],
+'Text zápisku':['Note text','Notiztext','Текст нотатки','Nội dung ghi chú'],
+'Plocha pro psaní perem':['Handwriting area','Schreibfläche für den Stift','Поле для письма пером','Vùng viết bằng bút'],
+'Klávesnice':['Keyboard','Tastatur','Клавіатура','Bàn phím'],
+'Pero':['Pen','Stift','Перо','Bút'],
+'Zvýrazňovač':['Highlighter','Textmarker','Маркер','Bút dạ quang'],
+'Guma':['Eraser','Radierer','Гумка','Tẩy'],
+'Barva: {name}':['Colour: {name}','Farbe: {name}','Колір: {name}','Màu: {name}'],
+'Tloušťka {n}':['Thickness {n}','Stärke {n}','Товщина {n}','Độ dày {n}'],
+'Znovu':['Redo','Wiederholen','Повторити','Làm lại'],
+'Kreslit prstem':['Draw with finger','Mit dem Finger zeichnen','Малювати пальцем','Vẽ bằng ngón tay'],
+'Prodloužit stránku':['Extend page','Seite verlängern','Подовжити сторінку','Kéo dài trang'],
+'+ Prodloužit stránku':['+ Extend page','+ Seite verlängern','+ Подовжити сторінку','+ Kéo dài trang'],
+'Zmenšit':['Zoom out','Verkleinern','Зменшити','Thu nhỏ'],
+'Zvětšit':['Zoom in','Vergrößern','Збільшити','Phóng to'],
+'Zpět na 100 %':['Back to 100 %','Zurück auf 100 %','Назад до 100 %','Về 100 %'],
+'✕ Zavřít celou obrazovku':['✕ Exit full screen','✕ Vollbild beenden','✕ Вийти з повного екрана','✕ Thoát toàn màn hình'],
+'⤢ Celá obrazovka':['⤢ Full screen','⤢ Vollbild','⤢ Повний екран','⤢ Toàn màn hình'],
+'Nástroje':['Tools','Werkzeuge','Інструменти','Công cụ'],
+'✨ Nástroje':['✨ Tools','✨ Werkzeuge','✨ Інструменти','✨ Công cụ'],
+'Vloženo do zápisku.':['Inserted into the note.','In die Notiz eingefügt.','Вставлено в нотатку.','Đã chèn vào ghi chú.'],
+'Vložit obrázek':['Insert image','Bild einfügen','Вставити зображення','Chèn ảnh'],
+'Upravit obrázky':['Edit images','Bilder bearbeiten','Редагувати зображення','Sửa ảnh'],
+'Obrázek {n}':['Image {n}','Bild {n}','Зображення {n}','Ảnh {n}'],
+'Změnit velikost':['Resize','Größe ändern','Змінити розмір','Đổi kích thước'],
+'Smazat obrázek':['Delete image','Bild löschen','Видалити зображення','Xóa ảnh'],
+'Smazat obrázek?':['Delete image?','Bild löschen?','Видалити зображення?','Xóa ảnh?'],
+'Obrázek se ze zápisku odstraní. Tohle nejde vrátit.':['The image will be removed from the note. This cannot be undone.','Das Bild wird aus der Notiz entfernt. Das lässt sich nicht rückgängig machen.','Зображення буде видалено з нотатки. Це не можна скасувати.','Ảnh sẽ bị xóa khỏi ghi chú. Không thể hoàn tác.'],
+'Obrázek přesuneš tažením, velikost změníš za roh.':['Drag an image to move it, drag its corner to resize.','Zieh ein Bild zum Verschieben, an der Ecke änderst du die Größe.','Перетягни зображення, щоб перемістити; за кутик змінюється розмір.','Kéo ảnh để di chuyển, kéo góc để đổi kích thước.'],
+'Vkládám obrázek…':['Inserting image…','Bild wird eingefügt…','Вставляю зображення…','Đang chèn ảnh…'],
+'Vložit jde jen obrázek: {name}':['Only images can be inserted: {name}','Nur Bilder lassen sich einfügen: {name}','Вставити можна лише зображення: {name}','Chỉ chèn được ảnh: {name}'],
+'Obrázek je větší než 30 MB.':['The image is larger than 30 MB.','Das Bild ist größer als 30 MB.','Зображення більше за 30 МБ.','Ảnh lớn hơn 30 MB.'],
+'Tenhle obrázek se nepodařilo otevřít.':['This image could not be opened.','Dieses Bild konnte nicht geöffnet werden.','Не вдалося відкрити це зображення.','Không mở được ảnh này.'],
+'Obrázek se nepodařilo uložit.':['The image could not be saved.','Das Bild konnte nicht gespeichert werden.','Не вдалося зберегти зображення.','Không lưu được ảnh.'],
+'Obrázek není v tomto zařízení':['This image is not on this device','Das Bild ist nicht auf diesem Gerät','Зображення немає на цьому пристрої','Ảnh không có trên thiết bị này'],
+'Tenhle výraz spočítat nejde.':['This expression cannot be calculated.','Dieser Ausdruck lässt sich nicht berechnen.','Цей вираз не можна обчислити.','Không tính được biểu thức này.'],
+'Výraz':['Expression','Ausdruck','Вираз','Biểu thức'],
+'Stupně nebo radiány':['Degrees or radians','Grad oder Bogenmaß','Градуси чи радіани','Độ hoặc radian'],
+'Kalkulačka':['Calculator','Taschenrechner','Калькулятор','Máy tính'],
+'Nejdřív otevři zápisek.':['Open a note first.','Öffne zuerst eine Notiz.','Спочатку відкрий нотатку.','Hãy mở một ghi chú trước.'],
+'Vložit do zápisku':['Insert into note','In die Notiz einfügen','Вставити в нотатку','Chèn vào ghi chú'],
+'Otočit pravítko (šipkami po 1°)':['Rotate ruler (arrow keys: 1°)','Lineal drehen (Pfeiltasten: 1°)','Повернути лінійку (стрілками по 1°)','Xoay thước (phím mũi tên: 1°)'],
+'Otočit úhloměr':['Rotate protractor','Winkelmesser drehen','Повернути транспортир','Xoay thước đo góc'],
+'Měřené rameno':['Measuring arm','Messschenkel','Вимірювальний промінь','Cạnh đo'],
+'Pravítko':['Ruler','Lineal','Лінійка','Thước kẻ'],
+'Úhloměr':['Protractor','Winkelmesser','Транспортир','Thước đo góc'],
+'Šablona funkcí':['Function plotter','Funktionsschablone','Графіки функцій','Vẽ đồ thị hàm số'],
+'Matematické znaky':['Math symbols','Mathezeichen','Математичні символи','Ký hiệu toán học'],
+'Znaky se vkládají do zápisku, nejdřív nějaký otevři.':['Symbols go into a note, open one first.','Zeichen werden in eine Notiz eingefügt, öffne zuerst eine.','Символи вставляються в нотатку, спочатку відкрий її.','Ký hiệu được chèn vào ghi chú, hãy mở một ghi chú trước.'],
+'Graf funkcí':['Function graph','Funktionsgraph','Графік функцій','Đồ thị hàm số'],
+'Funkce {n}':['Function {n}','Funktion {n}','Функція {n}','Hàm số {n}'],
+'Nerozumím funkci č. {n}.':['I do not understand function no. {n}.','Funktion Nr. {n} verstehe ich nicht.','Не розумію функцію № {n}.','Không hiểu hàm số {n}.'],
+'1 dílek = 1 jednotka':['1 square = 1 unit','1 Kästchen = 1 Einheit','1 поділка = 1 одиниця','1 ô = 1 đơn vị'],
+'Graf je v zápisku.':['The graph is in your note.','Der Graph ist in der Notiz.','Графік у нотатці.','Đồ thị đã có trong ghi chú.'],
+'od −5 do 5':['from −5 to 5','von −5 bis 5','від −5 до 5','từ −5 đến 5'],
+'od −10 do 10':['from −10 to 10','von −10 bis 10','від −10 до 10','từ −10 đến 10'],
+'Sadu se nepodařilo načíst. ':['The set could not be loaded. ','Der Stapel konnte nicht geladen werden. ','Не вдалося завантажити набір. ','Không tải được bộ thẻ. '],
+'Spustit kvíz':['Start quiz','Quiz starten','Почати тест','Bắt đầu đố vui'],
+'Začít procvičovat':['Start practising','Üben starten','Почати тренування','Bắt đầu ôn tập'],
+'Přidat kartičku':['Add card','Karte hinzufügen','Додати картку','Thêm thẻ'],
+'Sada je prázdná. Přidej první kartičku.':['This set is empty. Add your first card.','Der Stapel ist leer. Füge die erste Karte hinzu.','Набір порожній. Додай першу картку.','Bộ thẻ trống. Hãy thêm thẻ đầu tiên.'],
+'Smazat otázku?':['Delete question?','Frage löschen?','Видалити питання?','Xóa câu hỏi?'],
+'Nová kartička':['New card','Neue Karte','Нова картка','Thẻ mới'],
+'Upravit kartičku':['Edit card','Karte bearbeiten','Редагувати картку','Sửa thẻ'],
+'Přední strana':['Front','Vorderseite','Лицьовий бік','Mặt trước'],
+'Zadní strana':['Back','Rückseite','Зворотний бік','Mặt sau'],
+'Smazat kartičku':['Delete card','Karte löschen','Видалити картку','Xóa thẻ'],
+'Správně {a} z {b}':['{a} of {b} correct','{a} von {b} richtig','Правильно {a} з {b}','Đúng {a}/{b}'],
+'Projdi si ještě to, co nešlo.':['Go over the ones you missed.','Wiederhole, was noch nicht geklappt hat.','Повтори те, що не вийшло.','Hãy xem lại những câu chưa được.'],
+'Všechno ti jde.':['You know it all.','Du kannst alles.','Тобі все вдається.','Bạn đã nắm hết.'],
+'Zopakovat chyby':['Repeat mistakes','Fehler wiederholen','Повторити помилки','Ôn lại câu sai'],
+'Znovu všechno':['All again','Alles noch einmal','Усе спочатку','Làm lại tất cả'],
+'Zpět na sadu':['Back to set','Zurück zum Stapel','Назад до набору','Về bộ thẻ'],
+'{a} z {b}':['{a} of {b}','{a} von {b}','{a} з {b}','{a}/{b}'],
+'Ukončit':['Stop','Beenden','Завершити','Kết thúc'],
+'Otočit kartičku':['Flip card','Karte umdrehen','Перевернути картку','Lật thẻ'],
+'Klepnutím kartičku otočíš.':['Tap the card to flip it.','Tippe auf die Karte, um sie umzudrehen.','Торкнись картки, щоб перевернути.','Chạm vào thẻ để lật.'],
+'Ještě neumím':['Not yet','Kann ich noch nicht','Ще не знаю','Chưa thuộc'],
+'Umím':['I know it','Kann ich','Знаю','Thuộc rồi'],
+'Správně. ':['Correct. ','Richtig. ','Правильно. ','Đúng. '],
+'Špatně. ':['Wrong. ','Falsch. ','Неправильно. ','Sai. '],
+'Pokračovat':['Continue','Weiter','Далі','Tiếp tục'],
+'Nahrát jde jen PDF: {name}':['Only PDF files can be uploaded: {name}','Nur PDFs lassen sich hochladen: {name}','Завантажити можна лише PDF: {name}','Chỉ tải được tệp PDF: {name}'],
+'PDF je větší než 30 MB. Rozděl ho na menší části.':['The PDF is larger than 30 MB. Split it into smaller parts.','Das PDF ist größer als 30 MB. Teile es in kleinere Teile.','PDF більший за 30 МБ. Розділи його на менші частини.','PDF lớn hơn 30 MB. Hãy chia thành các phần nhỏ hơn.'],
+'Nahrávám {name}…':['Uploading {name}…','{name} wird hochgeladen…','Завантажую {name}…','Đang tải lên {name}…'],
+'Tohle PDF se nepodařilo otevřít. Není poškozené nebo zamčené heslem?':['This PDF could not be opened. Is it damaged or password protected?','Dieses PDF ließ sich nicht öffnen. Ist es beschädigt oder passwortgeschützt?','Не вдалося відкрити цей PDF. Може, він пошкоджений або захищений паролем?','Không mở được PDF này. Tệp có bị hỏng hoặc đặt mật khẩu không?'],
+'PDF se nepodařilo uložit.':['The PDF could not be saved.','Das PDF konnte nicht gespeichert werden.','Не вдалося зберегти PDF.','Không lưu được PDF.'],
+'PDF je nahrané.':['PDF uploaded.','PDF hochgeladen.','PDF завантажено.','Đã tải PDF lên.'],
+'PDF je uložené v tomto zařízení.':['The PDF is stored on this device.','Das PDF ist auf diesem Gerät gespeichert.','PDF збережено на цьому пристрої.','PDF được lưu trên thiết bị này.'],
+'Otevírám PDF…':['Opening PDF…','PDF wird geöffnet…','Відкриваю PDF…','Đang mở PDF…'],
+'Tenhle soubor je uložený jen v zařízení, kde byl nahraný.':['This file is stored only on the device where it was uploaded.','Diese Datei liegt nur auf dem Gerät, auf dem sie hochgeladen wurde.','Цей файл зберігається лише на пристрої, де його завантажили.','Tệp này chỉ được lưu trên thiết bị đã tải lên.'],
+'Strana {n}':['Page {n}','Seite {n}','Сторінка {n}','Trang {n}'],
+'PDF se nepodařilo zobrazit. ':['The PDF could not be shown. ','Das PDF konnte nicht angezeigt werden. ','Не вдалося показати PDF. ','Không hiển thị được PDF. '],
+'Hledám…':['Searching…','Suche läuft…','Шукаю…','Đang tìm…'],
+'Hledání: {q}':['Search: {q}','Suche: {q}','Пошук: {q}','Tìm kiếm: {q}'],
+'Nalezeno: {n}':['Found: {n}','Gefunden: {n}','Знайдено: {n}','Tìm thấy: {n}'],
+'Nic jsem nenašel. Rukopis se prohledávat nedá.':['Nothing found. Handwriting cannot be searched.','Nichts gefunden. Handschrift lässt sich nicht durchsuchen.','Нічого не знайдено. Пошук у рукописному тексті неможливий.','Không tìm thấy. Không thể tìm trong chữ viết tay.'],
+' Část zápisků se nepodařilo načíst.':[' Some notes could not be loaded.',' Einige Notizen konnten nicht geladen werden.',' Частину нотаток не вдалося завантажити.',' Một số ghi chú không tải được.'],
+'Sdílet „{name}“ v PDF':['Share “{name}” as PDF','„{name}“ als PDF teilen','Поділитися «{name}» як PDF','Chia sẻ “{name}” dạng PDF'],
+'Zahrne všechny sešity ve složce i podsložkách.':['Includes all notebooks in the folder and its subfolders.','Enthält alle Hefte im Ordner und in Unterordnern.','Включає всі зошити в папці та підпапках.','Gồm tất cả vở trong thư mục và thư mục con.'],
+'Zahrne všechny zápisky v sešitu.':['Includes all notes in the notebook.','Enthält alle Notizen im Heft.','Включає всі нотатки в зошиті.','Gồm tất cả ghi chú trong vở.'],
+'Přidat i nahraná PDF':['Also include uploaded PDFs','Auch hochgeladene PDFs hinzufügen','Додати й завантажені PDF','Thêm cả PDF đã tải lên'],
+'Vytvořit PDF':['Create PDF','PDF erstellen','Створити PDF','Tạo PDF'],
+'Připravuji stránky…':['Preparing pages…','Seiten werden vorbereitet…','Готую сторінки…','Đang chuẩn bị trang…'],
+'Vytvářím PDF…':['Creating PDF…','PDF wird erstellt…','Створюю PDF…','Đang tạo PDF…'],
+'PDF se nepodařilo vytvořit.':['The PDF could not be created.','Das PDF konnte nicht erstellt werden.','Не вдалося створити PDF.','Không tạo được PDF.'],
+'Není co sdílet, nejdřív přidej zápisek.':['Nothing to share, add a note first.','Es gibt nichts zu teilen, leg zuerst eine Notiz an.','Немає чим ділитися, спочатку додай нотатку.','Không có gì để chia sẻ, hãy thêm ghi chú trước.'],
+'Soubor se neuložil.':['The file was not saved.','Die Datei wurde nicht gespeichert.','Файл не збережено.','Tệp chưa được lưu.'],
+'PDF je připravené':['Your PDF is ready','Dein PDF ist fertig','PDF готовий','PDF đã sẵn sàng'],
+'{name}, počet stran: {n}.':['{name}, pages: {n}.','{name}, Seiten: {n}.','{name}, сторінок: {n}.','{name}, số trang: {n}.'],
+' Vynechaných PDF z jiného zařízení: {n}.':[' PDFs from another device skipped: {n}.',' Übersprungene PDFs von einem anderen Gerät: {n}.',' Пропущено PDF з іншого пристрою: {n}.',' Số PDF từ thiết bị khác bị bỏ qua: {n}.'],
+'Stáhnout':['Download','Herunterladen','Завантажити','Tải xuống'],
+'Sdílet…':['Share…','Teilen…','Поділитися…','Chia sẻ…'],
+'Menu':['Menu','Menü','Меню','Menu'],
+'Hledat v sešitech':['Search notebooks','Hefte durchsuchen','Пошук у зошитах','Tìm trong vở'],
+'Hledat slova ve všech sešitech':['Search words in all notebooks','Wörter in allen Heften suchen','Шукати слова в усіх зошитах','Tìm từ trong tất cả vở'],
+'Složky a sešity':['Folders and notebooks','Ordner und Hefte','Папки та зошити','Thư mục và vở']
+};
+const L=(k,p)=>{const i=Object.keys(LANGS).indexOf(lang)-1,s=(i>=0&&TR[k]?.[i])||k;return p?s.replace(/\{(\w+)\}/g,(m,n)=>p[n]):s};
+const NOTES={cs:['zápisek','zápisky','zápisků'],en:['note','notes'],de:['Notiz','Notizen'],uk:['нотатка','нотатки','нотаток'],vi:['ghi chú']};
+function noteCount(n){
+  const f=NOTES[lang];let i=0;
+  if(lang==='cs'||lang==='uk'){const c=new Intl.PluralRules(lang).select(n);i=c==='one'?0:c==='few'?1:2}
+  else if(f.length>1)i=n===1?0:1;
+  return n+' '+f[i];
+}
+const locale=()=>LANGS[lang][1];
+const day=d=>new Date(d).toLocaleDateString(locale());
+const options=map=>Object.entries(map).map(([k,v])=>[k,L(Array.isArray(v)?v[0]:v)]);
+function applyStatic(){
+  const r=document.documentElement;r.lang=lang;
+  // písmo Figtree nemá azbuku ani vietnamské znaky
+  r.style.setProperty('--ui',lang==='uk'||lang==='vi'?'system-ui,sans-serif':'');
+  $('#menuBtn').textContent=L('Menu');
+  $('#search').placeholder=L('Hledat v sešitech');$('#search').setAttribute('aria-label',L('Hledat slova ve všech sešitech'));
+  $('#side').setAttribute('aria-label',L('Složky a sešity'));
+  for(const[id,k]of [['#toolsBtn','Nástroje'],['#account','Můj účet']]){$(id).title=L(k);$(id).setAttribute('aria-label',L(k))}
+}
+function setLang(v){lang=v;LS.set('lang',v);applyStatic()}
+
+const lk=k=>'kv:'+user+':'+k;
+const local={get:k=>idb('get',lk(k)),set:(k,v)=>idb('put',lk(k),v),del:k=>idb('delete',lk(k))};
+const queue=new Map();let pumping=false,timer=0,saveError=false;
+function enqueue(key,job){queue.set(key,job);status(L('Ukládám…'));if(!timer)timer=setTimeout(()=>{timer=0;pump()},1200)}
+async function pump(){
+  if(pumping)return;pumping=true;
+  while(queue.size){
+    const[key,job]=queue.entries().next().value;queue.delete(key);
+    try{await job();saveError=false}
+    catch(e){
+      saveError=true;if(!queue.has(key))queue.set(key,job);
+      toast(L(e&&e.code==='quota_exceeded'?'Úložiště je plné. Smaž starší sešity nebo PDF.':'Nepodařilo se uložit.'),L('Zkusit znovu'),pump);
+      break;
+    }
+  }
+  pumping=false;status(L(saveError?'Neuloženo':queue.size?'Ukládám…':'Uloženo'));
+}
+function status(t){$('#save').textContent=t}
+addEventListener('visibilitychange',()=>{if(document.hidden)pump()});
+addEventListener('beforeunload',e=>{if(queue.size){pump();e.preventDefault()}});
+
+const col=n=>db.collection(base+'/'+n);
+function putItem(it){
+  it.updated=Date.now();items.set(it.id,it);
+  const copy={...it};
+  enqueue('i:'+it.id,async()=>{if(db)await col('items').doc(it.id).set(copy);else await local.set('items',[...items.values()])});
+}
+function saveSettings(){const s={...settings};enqueue('settings',async()=>{if(db)await col('items').doc('settings').set(s);else await local.set('settings',s)})}
+const bodies=new Map(), CHUNK=60000;
+function putBody(id,data){
+  bodies.set(id,data);
+  enqueue('b:'+id,async()=>{
+    const s=JSON.stringify(data);
+    if(!db){await local.set('body:'+id,data);return}
+    const n=Math.max(1,Math.ceil(s.length/CHUNK));
+    for(let i=n-1;i>=0;i--)await col('body').doc(id+'~'+i).set({n,s:s.slice(i*CHUNK,(i+1)*CHUNK)});
+  });
+}
+async function getBody(id){
+  if(bodies.has(id))return bodies.get(id);
+  let data=null;
+  if(!db)data=await local.get('body:'+id);
+  else{
+    const first=await col('body').doc(id+'~0').get();
+    if(first.exists){
+      let s=first.data().s;
+      for(let i=1;i<first.data().n;i++){const d=await col('body').doc(id+'~'+i).get();if(!d.exists)throw new Error('chunk');s+=d.data().s}
+      data=JSON.parse(s);
+    }else if(first.metadata.fromCache)throw new Error('offline');
+  }
+  if(data)bodies.set(id,data);
+  return data;
+}
+function removeItem(id){
+  const it=items.get(id);if(!it)return;
+  for(const c of [...items.values()])if(c.parent===id)removeItem(c.id);
+  const cached=bodies.get(id);
+  items.delete(id);bodies.delete(id);queue.delete('b:'+id);
+  enqueue('i:'+id,async()=>{
+    const gone=it.type==='note'?cached||await getBody(id).catch(()=>null):null;bodies.delete(id);
+    if(!db){await local.del('body:'+id);await local.set('items',[...items.values()])}
+    else{
+      const f=await col('body').doc(id+'~0').get();
+      if(f.exists)for(let i=f.data().n-1;i>=0;i--)await col('body').doc(id+'~'+i).delete();
+      await col('items').doc(id).delete();
+    }
+    if(it.asset&&assets)await assets.delete(it.asset).catch(()=>{});
+    for(const im of gone?.imgs||[])await dropImage(im);
+    if(it.type==='pdf')await idb('delete',id).catch(()=>{});
+  });
+}
+function idb(op,key,val){
+  return new Promise((res,rej)=>{
+    const o=indexedDB.open('memoria',1);
+    o.onupgradeneeded=()=>o.result.createObjectStore('f');
+    o.onerror=()=>rej(o.error);
+    o.onsuccess=()=>{
+      const t=o.result.transaction('f',op==='get'?'readonly':'readwrite');
+      const r=op==='put'?t.objectStore('f').put(val,key):t.objectStore('f')[op](key);
+      t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error);
+    };
+  });
+}
+
+/* ---------- start a přihlášení ---------- */
+function applyTheme(){
+  const r=document.documentElement;
+  r.dataset.base=settings.base;
+  r.style.setProperty('--acc',(COLORS[settings.color]||COLORS.ruzova)[1]);
+  r.style.setProperty('--on',settings.color==='zluta'?'#1c1e24':'#fff');
+  LS.set('theme',{color:settings.color,base:settings.base});
+}
+const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+async function hashPass(pass,salt){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},key,256);
+  return[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const note_=t=>{$('#wNote').textContent=t};
+const where=()=>db?'':L('Účet i zápisky se ukládají v tomto prohlížeči. Na jiném zařízení je neuvidíš.');
+let welcome=home;
+function langPicker(){
+  $('#wLang').replaceChildren(...Object.entries(LANGS).map(([k,[n]])=>h('button',{type:'button',lang:k,class:k===lang?'on':'ghost','aria-pressed':String(k===lang),onclick:()=>{
+    const typed=[...document.querySelectorAll('#wForm input')].map(i=>i.value);
+    setLang(k);welcome();
+    document.querySelectorAll('#wForm input').forEach((i,j)=>i.value=typed[j]??'');
+  }},n)));
+}
+function home(){
+  welcome=home;langPicker();
+  $('#wText').textContent=L('vítej ve světě tvého učení');
+  note_(loaded?where():'');
+  $('#wForm').replaceChildren(loaded?h('div',{class:'duo'},h('button',{class:'pri',onclick:()=>authForm(false)},L('přihlášení')),h('button',{onclick:()=>authForm(true)},L('registrace'))):h('p',null,L('Načítám…')));
+}
+function authForm(register,reset){
+  welcome=()=>authForm(register,reset);langPicker();note_(where());
+  const name=h('input',{type:'text',required:true,maxLength:30,autocomplete:'username',placeholder:L('Přihlašovací jméno'),'aria-label':L('Přihlašovací jméno')});
+  const pass=h('input',{type:'password',required:true,minLength:register?6:1,autocomplete:register?'new-password':'current-password',placeholder:L(register?'Heslo (aspoň 6 znaků)':'Heslo'),'aria-label':L('Heslo')});
+  const again=register?h('input',{type:'password',required:true,autocomplete:'new-password',placeholder:L('Heslo znovu'),'aria-label':L('Heslo znovu')}):null;
+  const err=h('p',{class:'err',role:'alert'});
+  const go_=h('button',{class:'pri',type:'submit'},L(reset?'Uložit nové heslo':register?'Zaregistrovat se':'Přihlásit se'));
+  $('#wText').textContent=L(reset?'nové heslo':register?'registrace':'přihlášení');
+  if(reset)name.value=settings.login;
+  $('#wForm').replaceChildren(h('form',{class:'card-form',style:'width:100%',onsubmit:async e=>{
+    e.preventDefault();go_.disabled=true;
+    let msg;
+    try{msg=await submit()}catch{msg=L('Něco se nepovedlo. Zkus to znovu.')}
+    if(msg){err.textContent=msg;go_.disabled=false}
+  }},name,pass,again,err,h('div',{class:'duo'},h('button',{type:'button',onclick:home},L('Zpět')),go_),
+    !register&&db&&settings.hash?h('button',{type:'button',class:'ghost',onclick:()=>authForm(true,true)},L('Zapomenuté heslo')):null));
+  name.focus();
+  async function submit(){
+    const login=name.value.trim(),key=login.toLowerCase();
+    if(!login)return L('Napiš přihlašovací jméno.');
+    if(register&&pass.value!==again.value)return L('Hesla se neshodují.');
+    const accounts=LS.get('accounts')||{};
+    if(register){
+      if(!reset&&(db?settings.hash:accounts[key]))return L(db?'Už máš registraci. Použij přihlášení.':'Tohle jméno už je obsazené.');
+      const salt=uid()+uid(),hash=await hashPass(pass.value,salt);
+      if(db){Object.assign(settings,{login,salt,hash});saveSettings()}
+      else{
+        const first=!Object.keys(accounts).length;
+        accounts[key]={salt,hash};LS.set('accounts',accounts);
+        await openLocal(key);Object.assign(settings,{login,salt,hash});saveSettings();
+        if(first)await migrate();
+      }
+      if(reset)enter();else colorStep();
+    }else{
+      const a=db?(settings.login.toLowerCase()===key?settings:null):accounts[key];
+      if(!a||await hashPass(pass.value,a.salt)!==a.hash)return L('Špatné jméno nebo heslo.');
+      if(!db)await openLocal(key);
+      enter();
+    }
+  }
+}
+function colorStep(){
+  welcome=colorStep;langPicker();
+  $('#wText').textContent=L('vyber si barvy svého světa');note_(L('Změnit je můžeš kdykoliv v účtu.'));
+  $('#wForm').replaceChildren(...themePicker(),h('button',{class:'pri',onclick:enter},L('Vstoupit')));
+}
+async function openLocal(key){
+  user=key;items=new Map();bodies.clear();
+  settings={...DEFAULTS,...(await local.get('settings')||{})};
+  items=new Map((await local.get('items')||[]).map(i=>[i.id,i]));
+  applyTheme();
+}
+async function migrate(){
+  const old=LS.get('items');if(!old)return;
+  for(const it of old){const b=LS.get('body:'+it.id);if(b)putBody(it.id,b);putItem(it);LS.del('body:'+it.id)}
+  LS.del('items');LS.del('settings');
+}
+async function logout(){
+  $('#dlg').close();if(cleanup){cleanup();cleanup=null}
+  await pump();
+  if(queue.size)return toast(L('Poslední změny se ještě neuložily, zkus to za chvíli.'));
+  try{sessionStorage.removeItem('memoria:session')}catch{}
+  entered=false;closeTools();route={v:'folder',id:null};$('#search').value='';
+  if(!db){user='';items=new Map();bodies.clear();settings={...DEFAULTS,...LS.get('theme')}}
+  $('#view').replaceChildren();$('#app').hidden=true;$('#welcome').hidden=false;home();
+}
+async function boot(){
+  Object.assign(settings,LS.get('theme'));applyTheme();applyStatic();home();
+  const c=window.claude;
+  if(c&&c.use){
+    c.use('assets').then(a=>{assets=a}).catch(()=>{});
+    c.use('downloads').then(a=>{downloads=a}).catch(()=>{});
+    try{
+      const[d,u]=await within(Promise.all([c.use('db'),c.use('user')]),10000)||[];
+      const me=d&&u?await u.id():null;
+      if(d&&me&&await u.can('data.write')!==false){db=d;base='data/users/'+me+'/root'}
+    }catch{}
+  }
+  if(!db)return ready();
+  let done=false;
+  const t=setTimeout(()=>{if(!done)fail()},12000);
+  function fail(){
+    $('#wForm').replaceChildren(h('button',{class:'pri',onclick:()=>location.reload()},L('Zkusit znovu')));
+    note_(L('Zápisky se teď nepodařilo načíst. Zkontroluj připojení.'));
+  }
+  col('items').onSnapshot(snap=>{
+    if(!done&&snap.metadata.fromCache&&snap.empty)return;
+    const next=new Map();
+    for(const d of snap.docs){
+      if(d.id==='settings'){if(!queue.has('settings'))settings={...settings,...d.data()};continue}
+      next.set(d.id,queue.has('i:'+d.id)&&items.get(d.id)||{...d.data()});
+    }
+    for(const k of queue.keys())if(k.startsWith('i:')){const id=k.slice(2);if(items.has(id))next.set(id,items.get(id));else next.delete(id)}
+    items=next;applyTheme();
+    if(!done){done=true;clearTimeout(t);user=settings.login.toLowerCase();ready()}
+    else if(entered&&(route.v==='folder'||route.v==='notebook'))render();
+  },()=>{if(!done){clearTimeout(t);fail()}});
+}
+async function ready(){
+  loaded=true;
+  let session=null;try{session=sessionStorage.getItem('memoria:session')}catch{}
+  if(session){
+    if(db&&settings.hash&&settings.login.toLowerCase()===session)return enter();
+    if(!db&&(LS.get('accounts')||{})[session]){await openLocal(session);return enter()}
+  }
+  home();
+}
+function themePicker(){
+  const sw=h('div',{class:'swatches'}),bs=h('div',{class:'swatches'});
+  const draw=()=>{
+    sw.replaceChildren(...Object.entries(COLORS).map(([k,[n,c]])=>h('button',{type:'button',class:'sw'+(settings.color===k?' on':''),style:'--c:'+c,title:L(n),'aria-label':L(n),onclick:()=>{settings.color=k;change()}})));
+    bs.replaceChildren(...[['white','Bílé pozadí'],['black','Černé pozadí']].map(([k,n])=>h('button',{type:'button',class:settings.base===k?'on':'',onclick:()=>{settings.base=k;change()}},L(n))));
+  };
+  const change=()=>{applyTheme();draw();saveSettings()};
+  draw();return[sw,bs];
+}
+function enter(){
+  entered=true;user=settings.login.toLowerCase();
+  try{sessionStorage.setItem('memoria:session',user)}catch{}
+  $('#welcome').hidden=true;$('#app').hidden=false;
+  status('');delete settings.aiKey;applyTheme();render();
+}
+
+/* ---------- dialogy ---------- */
+function toast(msg,label,fn){
+  const t=$('#toast');clearTimeout(t._t);
+  t.replaceChildren(h('span',null,msg),label?h('button',{onclick:()=>{t.hidden=true;fn()}},label):'');
+  t.hidden=false;t._t=setTimeout(()=>t.hidden=true,label?9000:4000);
+}
+function dialog(title,fields,okText,onOk){
+  const d=$('#dlg');
+  d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();d.close();onOk&&onOk()}},
+    h('h3',null,title),...fields,
+    h('div',{class:'dact'},h('button',{type:'button',onclick:()=>d.close()},L(onOk?'Zrušit':'Zavřít')),onOk?h('button',{class:'pri',type:'submit'},okText):null)));
+  d.showModal();
+}
+const field=(label,el)=>h('label',null,label,el);
+const select=(opts,val)=>h('select',null,opts.map(([v,t])=>h('option',{value:v,selected:v===val},t)));
+const kids=(pid,type)=>[...items.values()].filter(i=>(i.parent||null)===pid&&i.type===type);
+const byName=a=>a.sort((x,y)=>x.name.localeCompare(y.name,lang));
+const byTime=a=>a.sort((x,y)=>y.updated-x.updated);
+
+function newThing(type,parent){
+  const name=h('input',{type:'text',required:true,maxLength:60,placeholder:L(type==='folder'?'např. 2. ročník':'např. Matematika')});
+  const tpl=select(options(TEMPLATES),'lined');
+  const col_=select(options(COVERS),settings.color);
+  dialog(L(type==='folder'?(parent?'Nová podsložka':'Nová složka'):'Nový sešit'),
+    [field(L('Název'),name),...(type==='notebook'?[field(L('Šablona papíru'),tpl),field(L('Barva obálky'),col_)]:[])],L('Vytvořit'),()=>{
+    const it={id:uid(),type,parent:parent||null,name:name.value.trim()||L('Bez názvu')};
+    if(type==='notebook'){it.tpl=tpl.value;it.color=col_.value}
+    putItem(it);go(type,it.id);
+  });
+}
+function editThing(it){
+  const name=h('input',{type:'text',value:it.name,required:true,maxLength:80});
+  const isBook=it.type==='notebook'||it.type==='folder';
+  const targets=isBook
+    ?folderTargets(it)
+    :byName([...items.values()].filter(f=>f.type==='notebook')).map(f=>[f.id,f.name]);
+  const where=select(targets,it.parent||'');
+  const extra=it.type==='notebook'?[field(L('Šablona pro nové zápisky'),select(options(TEMPLATES),it.tpl)),field(L('Barva obálky'),select(options(COVERS),it.color))]:[];
+  dialog(L('Upravit'),[field(L('Název'),name),field(L('Umístění'),where),...extra,
+    h('button',{type:'button',onclick:()=>{$('#dlg').close();askDelete(it)}},L('Smazat…'))],L('Uložit'),()=>{
+    it.name=name.value.trim()||it.name;it.parent=where.value||null;
+    if(extra.length){it.tpl=extra[0].lastChild.value;it.color=extra[1].lastChild.value}
+    putItem(it);render();
+  });
+}
+function askDelete(it){
+  const q=it.type==='folder'?'Opravdu smazat „{name}“ i se vším, co je uvnitř? Tohle nejde vrátit.':it.type==='notebook'?'Opravdu smazat „{name}“ i se všemi zápisky, PDF a kartičkami? Tohle nejde vrátit.':'Opravdu smazat „{name}“? Tohle nejde vrátit.';
+  dialog(L('Smazat?'),[h('p',null,L(q,{name:it.name}))],L('Smazat'),()=>{
+    const p=it.parent;removeItem(it.id);const P=items.get(p);go(P?P.type:'folder',P?P.id:null);
+  });
+}
+$('#toolsBtn').onclick=toolsMenu;
+$('#account').onclick=()=>{
+  const bio=h('textarea',{class:'field',rows:3,maxLength:300,value:settings.bio,placeholder:L('např. mám ráda sport')});
+  const langSel=select(Object.entries(LANGS).map(([k,[n]])=>[k,n]),lang);
+  langSel.onchange=()=>{settings.bio=bio.value.trim();saveSettings();setLang(langSel.value);$('#dlg').close();render();status(L('Uloženo'));$('#account').click()};
+  dialog(L('Můj účet'),[h('p',{style:'margin:0'},L('Přihlašovací jméno: '),h('b',null,settings.login)),field(L('O mně'),bio),field(L('Jazyk'),langSel),h('b',null,L('Barvy')),...themePicker(),
+    h('button',{type:'button',onclick:logout},L('Odhlásit se'))],L('Uložit'),()=>{settings.bio=bio.value.trim();saveSettings();render()});
+};
+const isInside=(id,anc)=>{for(let p=id,n=0;p&&n<40;p=items.get(p)?.parent,n++)if(p===anc)return true;return false};
+const folderTargets=it=>[['',L('Můj svět učení')],...byName([...items.values()].filter(f=>f.type==='folder'&&!isInside(f.id,it.id))).map(f=>[f.id,path(f.id).map(p=>p.name).join(' / ')])];
+function moveTo(it,parent){
+  if(!it||!['folder','notebook'].includes(it.type)||(parent&&(items.get(parent)?.type!=='folder'||isInside(parent,it.id)))||(it.parent||null)===parent)return;
+  it.parent=parent;putItem(it);render();toast(L('Přesunuto: {name}',{name:it.name}));
+}
+function askMove(it){
+  const sel=select(folderTargets(it),it.parent||'');
+  dialog(L('Přesunout „{name}“',{name:it.name}),[field(L('Kam'),sel)],L('Přesunout'),()=>moveTo(it,sel.value||null));
+}
+function dragProps(it){
+  return{draggable:true,ondragstart:e=>{e.dataTransfer.setData('text/memoria',it.id);e.dataTransfer.effectAllowed='move'}};
+}
+function dropProps(parent){
+  return{ondragover:e=>{if(e.dataTransfer.types.includes('text/memoria')){e.preventDefault();e.currentTarget.classList.add('drop')}},
+    ondragleave:e=>e.currentTarget.classList.remove('drop'),
+    ondrop:e=>{e.preventDefault();e.currentTarget.classList.remove('drop');moveTo(items.get(e.dataTransfer.getData('text/memoria')),parent)}};
+}
+
+/* ---------- navigace ---------- */
+function go(v,id){route={v,id};$('#search').value='';clearTimeout(searchT);$('#app').classList.remove('open');render();$('#main').scrollTop=0}
+$('#menuBtn').onclick=()=>$('#app').classList.add('open');
+let searchT=0;
+$('#search').oninput=e=>{clearTimeout(searchT);searchT=setTimeout(()=>{const q=e.target.value.trim();if(q){route={v:'search',id:null,q};render()}else if(route.v==='search')go('folder',null)},300)};
+$('#scrim').onclick=()=>$('#app').classList.remove('open');
+function path(id){const out=[];for(let p=items.get(id);p&&out.length<30;p=items.get(p.parent))out.unshift(p);return out}
+function renderTree(){
+  const tree=$('#tree');
+  const active=new Set(path(route.id).map(p=>p.id));
+  const node=(it,depth)=>h('button',{class:'node'+(route.id===it.id?' on':''),style:`padding-left:${8+depth*16}px`,onclick:()=>go(it.type,it.id),...dragProps(it),...(it.type==='folder'?dropProps(it.id):{})},
+    h('span',{class:'ico'+(it.type==='folder'?' f':''),style:it.type==='notebook'?'background:'+cover(it.color)+';box-shadow:0 0 0 1px var(--line)':''}),h('span',null,it.name));
+  const walk=(pid,d)=>d>12?[]:[...byName(kids(pid,'folder')).flatMap(f=>[node(f,d),...walk(f.id,d+1)]),...byName(kids(pid,'notebook')).map(n=>node(n,d))];
+  tree.replaceChildren(h('button',{class:'node'+(!route.id?' on':''),onclick:()=>go('folder',null),...dropProps(null)},h('span',null,L('Můj svět učení'))),...walk(null,0));
+}
+function header(it,title){
+  const crumbs=h('div',{class:'crumbs'},h('button',{class:'ghost',onclick:()=>go('folder',null)},L('Můj svět')),
+    path(it?.parent).flatMap(p=>['/',h('button',{class:'ghost',onclick:()=>go(p.type,p.id)},p.name)]));
+  const box=it&&(it.type==='folder'||it.type==='notebook');
+  return[h('div',{class:'top'},it?crumbs:null),
+    title?h('div',{class:'top'},h('h2',null,title),
+      box?h('button',{onclick:()=>askMove(it)},L('Přesunout')):null,box?h('button',{onclick:()=>exportDialog(it)},L('Sdílet v PDF')):null,
+      it?h('button',{onclick:()=>editThing(it)},L('Upravit')):null):null];
+}
+function render(){
+  if(!entered)return;
+  if(cleanup){cleanup();cleanup=null}
+  noteApi=null;
+  let it=items.get(route.id);
+  if(route.v==='search'){renderTree();const view=$('#view');view.replaceChildren();return viewSearch(view)}
+  if(route.id&&!it)route={v:'folder',id:null},it=undefined;
+  renderTree();
+  const view=$('#view');view.replaceChildren();
+  ({folder:viewFolder,notebook:viewNotebook,note:viewNote,pdf:viewPdf,deck:viewDeck}[it?it.type:'folder'])(view,it);
+}
+
+function viewFolder(view,f){
+  const id=f?f.id:null,folders=byName(kids(id,'folder')),books=byName(kids(id,'notebook'));
+  view.append(...header(f,f?f.name:L('Svět učení: {name}',{name:settings.login})).filter(Boolean),
+    h('div',{class:'actions'},h('button',{class:'pri',onclick:()=>newThing('notebook',id)},L('Nový sešit')),h('button',{onclick:()=>newThing('folder',id)},L(id?'Nová podsložka':'Nová složka'))));
+  if(folders.length)view.append(h('div',{class:'folders'},folders.map(x=>h('button',{onclick:()=>go('folder',x.id),...dragProps(x),...dropProps(x.id)},h('span',{class:'ico f'}),x.name))));
+  if(books.length)view.append(h('div',{class:'shelf'},books.map(b=>h('button',{class:'book',style:'--c:'+cover(b.color)+(b.color==='bila'?';color:#1c1e24;border:1px solid #c9c9c6':b.color==='cerna'?';border:1px solid #55565e':''),onclick:()=>go('notebook',b.id),...dragProps(b)},h('b',null,b.name),h('small',null,noteCount(kids(b.id,'note').length))))));
+  else if(!folders.length)view.append(h('div',{class:'empty'},L('Zatím je tu prázdno. Založ si první sešit pro některý předmět.')));
+}
+function newNote(nb){
+  const n={id:uid(),type:'note',parent:nb.id,name:L('Zápisek')+' '+day(Date.now()),tpl:nb.tpl};
+  bodies.set(n.id,{text:'',ink:[]});putItem(n);putBody(n.id,{text:'',ink:[]});go('note',n.id);
+}
+function viewNotebook(view,nb){
+  const over=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()};
+  const drop=e=>{if(e.dataTransfer.files.length){e.preventDefault();addPdfs(nb,[...e.dataTransfer.files])}};
+  view.addEventListener('dragover',over);view.addEventListener('drop',drop);
+  cleanup=()=>{view.removeEventListener('dragover',over);view.removeEventListener('drop',drop)};
+  const notes=byTime(kids(nb.id,'note')),pdfs=byTime(kids(nb.id,'pdf')),decks=byTime(kids(nb.id,'deck'));
+  const row=(x,meta)=>h('button',{class:'row',onclick:()=>go(x.type,x.id)},h('b',null,x.name),h('small',null,meta||day(x.updated)));
+  const group=(t,arr,empty,meta)=>h('section',{class:'group'},h('h3',null,t),arr.length?h('div',{class:'rows'},arr.map(x=>row(x,meta&&meta(x)))):h('div',{class:'empty'},empty));
+  view.append(...header(nb,nb.name),
+    h('div',{class:'actions'},
+      h('button',{class:'pri',onclick:()=>newNote(nb)},L('Nový zápisek')),
+      h('button',{onclick:()=>pickPdf(nb)},L('Nahrát PDF ze souborů / Disku')),
+      h('button',{onclick:()=>{const d={id:uid(),type:'deck',kind:'cards',parent:nb.id,name:L('Vlastní kartičky')};putBody(d.id,{list:[]});putItem(d);go('deck',d.id)}},L('Vlastní kartičky'))),
+    group(L('Zápisky'),notes,L('Zatím žádný zápisek.')),
+    group(L('PDF soubory'),pdfs,L('Nahraj skripta nebo prezentaci v PDF. Soubor sem můžeš i přetáhnout.')),
+    group(L('Kartičky'),decks,L('Zatím žádné. Přidej je tlačítkem Vlastní kartičky.'),x=>L(x.kind==='quiz'?'kvíz':'kartičky')));
+}
+
+/* ---------- matematika ---------- */
+const MATH={
+  'Základní':'+ − · × ÷ = ≠ ≈ ≤ ≥ < > ± √ ∛ ( ) [ ] { } | % ‰ ° π ∞',
+  'Mocniny a indexy':'² ³ ⁴ ⁵ ⁿ ⁱ ⁻¹ ⁰ ¹ ⁺ ⁻ ₀ ₁ ₂ ₃ ₄ ₙ ᵢ ½ ⅓ ¼ ¾',
+  'Řecká':'α β γ δ ε θ κ λ μ ν ξ π ρ σ τ φ χ ψ ω Γ Δ Θ Λ Π Σ Φ Ψ Ω',
+  'Množiny a logika':'∈ ∉ ⊂ ⊆ ⊄ ∪ ∩ ∖ ∅ ℕ ℤ ℚ ℝ ℂ ∀ ∃ ¬ ∧ ∨ ⇒ ⇔',
+  'Analýza':'∑ ∏ ∫ ∬ ∮ ∂ ∇ lim → ∞ Δ ′ ″ log ln',
+  'Geometrie a šipky':'∠ △ ⊥ ∥ ≅ ∼ → ← ↔ ↑ ↓ ↦ ⇌ ⌒ ∘'
+};
+const WORDS={alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',epsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',Sigma:'Σ',tau:'τ',phi:'φ',omega:'ω',Omega:'Ω',sqrt:'√',sum:'∑',int:'∫',inf:'∞',in:'∈',cup:'∪',cap:'∩',forall:'∀',exists:'∃',R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',deg:'°',angle:'∠',pm:'±',cdot:'·',times:'×',div:'÷',empty:'∅',subset:'⊂',partial:'∂'};
+const PAIRS=[['<=>','⇔'],['≤>','⇔'],['<=','≤'],['>=','≥'],['!=','≠'],['~=','≈'],['+-','±'],['->','→'],['=>','⇒'],['*','·']];
+const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹','+':'⁺','-':'⁻',n:'ⁿ',i:'ⁱ',x:'ˣ'};
+const SUB={0:'₀',1:'₁',2:'₂',3:'₃',4:'₄',5:'₅',6:'₆',7:'₇',8:'₈',9:'₉',n:'ₙ',i:'ᵢ',x:'ₓ'};
+function mathReplace(ta){
+  const p=ta.selectionStart,s=ta.value.slice(0,p);let len=0,out='',m;
+  const all=(str,map)=>[...str].every(c=>map[c])&&[...str].map(c=>map[c]).join('');
+  if((m=s.match(/\\([A-Za-z]+) $/))&&WORDS[m[1]]){len=m[0].length;out=WORDS[m[1]]}
+  else if((m=s.match(/\^\(([^()]+)\)$/))&&all(m[1],SUP)){len=m[0].length;out=all(m[1],SUP)}
+  else if((m=s.match(/\^([0-9ni])$/))){len=2;out=SUP[m[1]]}
+  else if((m=s.match(/_([0-9ni])$/))){len=2;out=SUB[m[1]]}
+  else for(const[a,b]of PAIRS)if(s.endsWith(a)){len=a.length;out=b;break}
+  if(len)ta.setRangeText(out,p-len,p,'end');
+}
+
+/* ---------- obrázky v zápisku ---------- */
+const imgUrls=new Map();
+function imgSrc(im){
+  if(im.asset)return Promise.resolve('/_blob/'+im.asset);
+  if(!imgUrls.has(im.id))imgUrls.set(im.id,idb('get','img:'+im.id).then(b=>b?URL.createObjectURL(b):null).catch(()=>null));
+  return imgUrls.get(im.id);
+}
+const loadImage=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+// fotku zmenší, ať nezabírá zbytečně místo
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const i=await loadImage(url),k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight));
+    const c=h('canvas',{width:Math.round(i.naturalWidth*k)||1,height:Math.round(i.naturalHeight*k)||1}),g=c.getContext('2d');
+    g.drawImage(i,0,0,c.width,c.height);
+    const out=(type)=>new Promise(r=>c.toBlob(r,type,.85));
+    let blob=/png|gif|webp|svg/.test(file.type)?await out('image/png'):null;
+    if(!blob||blob.size>1.5e6){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);blob=await out('image/jpeg')}
+    return{blob,w:c.width,h:c.height};
+  }finally{URL.revokeObjectURL(url)}
+}
+async function storeImage(id,blob){
+  if(assets){try{return{asset:(await assets.upload(blob)).id}}catch{}}
+  await idb('put','img:'+id,blob);return{};
+}
+async function dropImage(im){
+  if(im.asset){if(assets)await assets.delete(im.asset).catch(()=>{});return}
+  const u=await imgUrls.get(im.id);if(u)URL.revokeObjectURL(u);imgUrls.delete(im.id);
+  await idb('delete','img:'+im.id).catch(()=>{});
+}
+const imgBottom=list=>(list||[]).reduce((m,i)=>Math.max(m,i.y+i.h),0);
+
+/* ---------- zápisek ---------- */
+// index barvy je uložený v tazích, pořadí se proto nemění
+const PEN=[['Černá',null],['Modrá','#2f5fd0'],['Červená','#c8382f'],['Zelená','#2b7d4e'],['Oranžová','#e0761b'],['Žlutá','#e3b413'],['Fialová','#7447c4'],['Růžová','#d2508c'],['Hnědá','#82573a']];
+const PEN_ORDER=[2,4,5,3,1,6,7,8,0];
+const PEN_W=[.5,1,1.7,2.8,4.5],MARK_W=[8,13,18,26,36],ERASE_R=[5,9,15,24,36];
+let tool='text',penColor=0,markColor=5,sizes={pen:1,mark:2,erase:1},fingerDraw=true,penSeen=false,mathOn=false,autoMath=false,mathTab='Základní';
+function drawStroke(c,k,ink){
+  const p=k.p,color=PEN[k.c]?.[1]||ink;
+  c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle=color;
+  if(k.hl){
+    c.globalAlpha=.3;if(k.s==null)c.strokeStyle='#f2c200';c.lineWidth=MARK_W[k.s??2];
+    c.beginPath();c.moveTo(p[0],p[1]);for(let i=0;i<p.length;i+=3)c.lineTo(p[i],p[i+1]);c.stroke();c.globalAlpha=1;return;
+  }
+  const f=PEN_W[k.s??1];
+  if(p.length===3){c.beginPath();c.arc(p[0],p[1],1.4*f,0,7);c.fill();return}
+  for(let i=3;i<p.length;i+=3){c.lineWidth=(1+p[i+2]/100*2.8)*f;c.beginPath();c.moveTo(p[i-3],p[i-2]);c.lineTo(p[i],p[i+1]);c.stroke()}
+}
+async function viewNote(view,note){
+  view.append(...header(note,null).filter(Boolean),h('p',null,L('Načítám zápisek…')));
+  const here=route;let body;
+  try{body=await getBody(note.id)}catch{body=null}
+  if(route!==here)return;
+  view.lastChild.remove();
+  if(!body){view.append(h('div',{class:'empty'},L('Zápisek se nepodařilo načíst. '),h('button',{onclick:render},L('Zkusit znovu')),' ',h('button',{onclick:()=>askDelete(note)},L('Smazat'))));return}
+  body={text:body.text||'',ink:(body.ink||[]).slice(),imgs:(body.imgs||[]).map(i=>({...i})),h:body.h||900};
+  const redo=[];
+  const save=()=>{putBody(note.id,{...body,ink:body.ink.slice(),imgs:body.imgs.map(i=>({...i}))});note.updated=Date.now();putItem(note)};
+
+  const title=h('input',{class:'title-in',value:note.name,'aria-label':L('Název zápisku'),onchange:e=>{note.name=e.target.value.trim()||note.name;putItem(note);renderTree()}});
+  const ta=h('textarea',{value:body.text,placeholder:L('Začni psát…'),'aria-label':L('Text zápisku'),spellcheck:false,oninput:e=>{
+    if((autoMath)&&e.inputType==='insertText')mathReplace(ta);
+    body.text=ta.value;fit();save();
+  }});
+  const cv=h('canvas',{'aria-label':L('Plocha pro psaní perem')});
+  const pics=h('div',{class:'pics'}),grips=h('div',{class:'grips'});
+  const paper=h('div',{class:'paper'},pics,ta,cv,grips);
+  const zoomer=h('div',{class:'zoomer'},paper),box=h('div',{class:'zoombox'},zoomer);
+  let z=1;
+  const app=$('#app'),focused=()=>app.classList.contains('focus');
+  const paperWidth=()=>Math.min(760,box.clientWidth);
+  function setZoom(v){z=Math.max(.5,Math.min(3,v));fit();tools()}
+  function focus(on){
+    app.classList.toggle('focus',on);
+    // po otevření přes celou obrazovku se papír roztáhne na šířku
+    z=on?Math.max(1,Math.min(3,box.clientWidth/paperWidth())):1;fit();tools();
+  }
+  const esc=e=>{if(e.key==='Escape'&&focused()&&!$('#dlg').open)focus(false)};
+  document.addEventListener('keydown',esc);
+  // přiblížení dvěma prsty
+  let pinch=null;
+  const fingers=e=>[...e.touches].filter(t=>t.touchType!=='stylus');
+  const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  const mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
+  box.addEventListener('touchstart',e=>{const t=fingers(e);if(t.length!==2)return;e.preventDefault();cur=null;active=null;scrollY=null;draw();pinch={d:gap(t),z,m:mid(t)}},{passive:false});
+  box.addEventListener('touchmove',e=>{const t=fingers(e);if(!pinch||t.length!==2)return;e.preventDefault();const m=mid(t);
+    box.scrollLeft-=m[0]-pinch.m[0];$('#main').scrollTop-=m[1]-pinch.m[1];pinch.m=m;
+    z=Math.max(.5,Math.min(3,pinch.z*gap(t)/pinch.d));zoomFrame()},{passive:false});
+  box.addEventListener('touchend',e=>{if(pinch&&fingers(e).length<2){pinch=null;scrollY=null;fit();tools()}});
+  function zoomFrame(){paper.style.transform=`scale(${z})`;zoomer.style.width=paper.offsetWidth*z+'px';zoomer.style.height=paper.offsetHeight*z+'px'}
+  const bar=h('div',{class:'bar'}),panel=h('div',{id:'mathPanel'});
+
+  let W=0,H=0,cur=null,scrollY=null,scrollX_=0,raf=0;
+  const ctx=cv.getContext('2d');
+  const scale=()=>Math.min(1,W/720);
+  function fit(){
+    if(!box.clientWidth)return;
+    paper.style.width=paperWidth()+'px';
+    W=paper.clientWidth;if(!W)return;
+    const s=scale();
+    const maxY=body.ink.reduce((m,k)=>{for(let i=1;i<k.p.length;i+=3)m=Math.max(m,k.p[i]);return m},0);
+    ta.style.height='0';
+    const need=Math.ceil(Math.max(ta.scrollHeight+64,(maxY+160)*s,(imgBottom(body.imgs)+60)*s,body.h*s)/32)*32;
+    ta.style.height=need+'px';
+    const d=Math.min((devicePixelRatio||1)*z,Math.sqrt(15e6/(W*need)));
+    if(H!==need||cv.width!==Math.round(W*d)){H=need;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';draw()}
+    placeImages();zoomFrame();
+  }
+  const stroke=(c,k)=>drawStroke(c,k,getComputedStyle(paper).color);
+  function draw(){
+    const d=cv.width/W,s=scale();
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.setTransform(d*s,0,0,d*s,0,0);
+    body.ink.forEach(k=>stroke(ctx,k));if(cur)stroke(ctx,cur);
+  }
+  const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+  let snap=null;
+  const pt=e=>{const r=cv.getBoundingClientRect(),s=scale()*z,[cx,cy]=snap?snap(e.clientX,e.clientY):[e.clientX,e.clientY];return[Math.round((cx-r.left)/s),Math.round((cy-r.top)/s),Math.round((e.pointerType==='pen'?e.pressure||.5:.45)*100)]};
+  function erase(e){
+    const[x,y]=pt(e),n=body.ink.length;
+    body.ink=body.ink.filter(k=>{for(let i=0;i<k.p.length;i+=3){
+      const ax=k.p[i],ay=k.p[i+1],bx=k.p[i+3]??ax,by=k.p[i+4]??ay,dx=bx-ax,dy=by-ay;
+      const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));
+      if(Math.hypot(x-ax-t*dx,y-ay-t*dy)<ERASE_R[sizes.erase]+(k.hl?MARK_W[k.s??2]/2:0))return false;
+    }return true});
+    if(n!==body.ink.length){cur=null;draw();save()}
+  }
+  let active=null,erasing=false;
+  cv.onpointerdown=e=>{
+    if(e.pointerType==='pen'&&!penSeen){penSeen=true;fingerDraw=false;tools()}
+    if(e.pointerType==='touch'&&!fingerDraw){scrollY=e.clientY;scrollX_=e.clientX;cv.setPointerCapture(e.pointerId);return}
+    if(active!==null||e.button>0&&e.button!==5)return;
+    e.preventDefault();active=e.pointerId;cv.setPointerCapture(e.pointerId);
+    erasing=tool==='erase'||e.button===5;
+    snap=erasing?null:rulerSnap(e.clientX,e.clientY);
+    if(erasing)erase(e);else{const m=tool==='mark';cur={c:m?markColor:penColor,hl:m?1:0,s:m?sizes.mark:sizes.pen,p:pt(e)};redraw()}
+  };
+  cv.onpointermove=e=>{
+    if(e.pointerType==='touch'&&!fingerDraw){if(scrollY!==null&&!pinch){$('#main').scrollTop-=e.clientY-scrollY;scrollY=e.clientY;box.scrollLeft-=e.clientX-scrollX_;scrollX_=e.clientX}return}
+    if(e.pointerId!==active)return;
+    if(erasing)return erase(e);
+    if(!cur)return;
+    for(const ev of (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])){
+      const p=pt(ev),n=cur.p.length;
+      if(Math.abs(p[0]-cur.p[n-3])+Math.abs(p[1]-cur.p[n-2])>1)cur.p.push(...p);
+    }
+    redraw();
+  };
+  cv.onpointerup=cv.onpointercancel=e=>{
+    if(e.pointerType==='touch')scrollY=null;
+    if(e.pointerId!==active)return;
+    active=null;snap=null;
+    if(cur){body.ink.push(cur);redo.length=0;cur=null;save();fit();draw()}
+  };
+  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+
+  function tools(){
+    if(tool==='img'&&!body.imgs.length)tool='text';
+    const drawing=tool!=='text'&&tool!=='img';
+    paper.className='paper '+(note.tpl||'lined')+(drawing?' draw':'')+(tool==='img'?' arrange':'');
+    const b=(label,on,fn,extra)=>h('button',{class:on?'on':'',onclick:fn,...extra},label);
+    const set=t=>{tool=t;if(t!=='text')ta.blur();tools()};
+    placeImages();
+    bar.replaceChildren(
+      b(L('Klávesnice'),tool==='text',()=>{set('text');ta.focus()}),
+      b(L('Pero'),tool==='pen',()=>set('pen')),
+      b(L('Vložit obrázek'),false,()=>{pick.value='';pick.click()}),
+      ...(body.imgs.length?[b(L('Upravit obrázky'),tool==='img',()=>{set(tool==='img'?'text':'img');if(tool==='img')toast(L('Obrázek přesuneš tažením, velikost změníš za roh.'))})]:[]),
+      ...(drawing?[
+        b(L('Zvýrazňovač'),tool==='mark',()=>set('mark')),
+        b(L('Guma'),tool==='erase',()=>set('erase')),
+        h('span',{class:'sep'}),
+        ...(tool==='erase'?[]:PEN_ORDER.map(i=>{const[n,c]=PEN[i],name=L(i?n:settings.base==='black'?'Bílá':'Černá');
+          return h('button',{class:'dot'+((tool==='mark'?markColor:penColor)===i?' on':''),style:'--c:'+(c||'var(--ink)'),title:name,'aria-label':L('Barva: {name}',{name}),onclick:()=>{if(tool==='mark')markColor=i;else penColor=i;tools()}})})),
+        h('span',{class:'sep'}),
+        ...[0,1,2,3,4].map(i=>h('button',{class:'size'+(sizes[tool]===i?' on':''),title:L('Tloušťka {n}',{n:i+1}),'aria-label':L('Tloušťka {n}',{n:i+1}),onclick:()=>{sizes[tool]=i;tools()}},h('i',{style:`width:${4+i*4}px;height:${4+i*4}px`}))),
+        h('span',{class:'sep'}),
+        b(L('Zpět'),false,()=>{const k=body.ink.pop();if(k){redo.push(k);draw();save()}}),
+        b(L('Znovu'),false,()=>{const k=redo.pop();if(k){body.ink.push(k);draw();save()}}),
+        b(L('Kreslit prstem'),fingerDraw,()=>{fingerDraw=!fingerDraw;tools()})
+      ]:[]),
+      h('span',{class:'sep'}),
+      h('select',{'aria-label':L('Šablona papíru'),onchange:e=>{note.tpl=e.target.value;putItem(note);tools()}},options(TEMPLATES).map(([v,t])=>h('option',{value:v,selected:v===(note.tpl||'lined')},t))),
+      b(L('Prodloužit stránku'),false,longer),
+      h('span',{class:'sep'}),
+      h('button',{onclick:()=>editThing(note)},L('Upravit')),
+      h('span',{class:'sep'}),
+      h('button',{'aria-label':L('Zmenšit'),disabled:z<=.5,onclick:()=>setZoom(z-.25)},'−'),
+      h('button',{title:L('Zpět na 100 %'),onclick:()=>setZoom(1)},Math.round(z*100)+' %'),
+      h('button',{'aria-label':L('Zvětšit'),disabled:z>=3,onclick:()=>setZoom(z+.25)},'+'),
+      h('button',{class:focused()?'on':'',onclick:()=>focus(!focused())},L(focused()?'✕ Zavřít celou obrazovku':'⤢ Celá obrazovka')),
+      focused()?h('button',{'aria-label':L('Nástroje'),onclick:toolsMenu},'✨'):''
+    );
+    mathTools();
+  }
+  function longer(){body.h=Math.ceil(H/scale())+600;fit();save()}
+  function insert(sym){
+    if(tool!=='text'){tool='text';tools()}
+    const a=ta.selectionStart,z=ta.selectionEnd,sel=ta.value.slice(a,z);
+    const wrap=sym==='√'||sym==='∛';
+    ta.setRangeText(wrap?sym+'('+sel+')':sym,a,z,'end');
+    if(wrap&&!sel)ta.selectionStart=ta.selectionEnd=a+2;
+    ta.focus({preventScroll:true});body.text=ta.value;fit();save();
+  }
+  function mathTools(){
+    panel.hidden=!mathOn;if(!mathOn)return;
+    panel.replaceChildren(
+      h('div',{class:'tabs'},Object.keys(MATH).map(k=>h('button',{class:k===mathTab?'on':'ghost',onclick:()=>{mathTab=k;mathTools()}},L(k)))),
+      h('div',{class:'keys'},MATH[mathTab].split(' ').map(s=>h('button',{onpointerdown:e=>e.preventDefault(),onclick:()=>insert(s)},s)),
+        h('button',{onclick:()=>insert('()/()')},L('zlomek'))),
+      h('p',{class:'hint'},h('label',null,h('input',{type:'checkbox',checked:autoMath,onchange:e=>autoMath=e.target.checked}),' '+L('Převádět při psaní: ')+'<= ≤, >= ≥, != ≠, +- ±, -> →, => ⇒, * ·, x^2 → x², a_1 → a₁, \\sqrt, \\pi, \\alpha'+L(' (a mezerník)'))));
+  }
+  // vrstva s obrázky leží pod textem i tahy, úchyty pro přesouvání nad nimi
+  const figs=new Map();
+  function setBox(el,im){const s=scale();Object.assign(el.style,{left:im.x*s+'px',top:im.y*s+'px',width:im.w*s+'px',height:im.h*s+'px'})}
+  function placeImages(){
+    for(const[id,f]of figs)if(!body.imgs.some(i=>i.id===id)){f.pic.remove();f.grip.remove();figs.delete(id)}
+    body.imgs.forEach((im,n)=>{
+      let f=figs.get(im.id);
+      if(!f){
+        const el=h('img',{alt:L('Obrázek {n}',{n:n+1}),draggable:false}),pic=h('div',{class:'pic'},el);
+        const lost=()=>pic.replaceChildren(h('span',null,L('Obrázek není v tomto zařízení')));
+        el.onerror=lost;imgSrc(im).then(src=>{if(src)el.src=src;else lost()});
+        const corner=h('button',{type:'button',class:'corner','aria-label':L('Změnit velikost')},'⤡');
+        const del=h('button',{type:'button',class:'del','aria-label':L('Smazat obrázek'),onclick:()=>removeImage(im)},'×');
+        const grip=h('div',{class:'grip',tabIndex:0,'aria-label':L('Obrázek {n}',{n:n+1})},corner,del);
+        drag(grip,im);
+        pics.append(pic);grips.append(grip);figs.set(im.id,f={pic,grip});
+      }
+      setBox(f.pic,im);setBox(f.grip,im);
+    });
+  }
+  const width=()=>Math.round(W/scale());
+  function drag(grip,im){
+    let from=null;
+    grip.addEventListener('pointerdown',e=>{
+      if(e.target.closest('.del'))return;
+      e.preventDefault();grip.setPointerCapture(e.pointerId);
+      from={px:e.clientX,py:e.clientY,x:im.x,y:im.y,w:im.w,h:im.h,size:!!e.target.closest('.corner')};
+    });
+    grip.addEventListener('pointermove',e=>{
+      if(!from||pinch)return;
+      const k=scale()*z,dx=(e.clientX-from.px)/k,dy=(e.clientY-from.py)/k;
+      if(from.size){const w=Math.max(60,Math.min(width()-im.x,from.w+dx));im.w=Math.round(w);im.h=Math.round(w*from.h/from.w)}
+      else{im.x=Math.round(Math.max(0,Math.min(width()-im.w,from.x+dx)));im.y=Math.round(Math.max(0,from.y+dy))}
+      const f=figs.get(im.id);setBox(f.pic,im);setBox(f.grip,im);
+    });
+    const end=()=>{if(!from)return;from=null;fit();save()};
+    grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+    grip.addEventListener('keydown',e=>{
+      const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+      if(d){e.preventDefault();im.x=Math.max(0,Math.min(width()-im.w,im.x+d[0]));im.y=Math.max(0,im.y+d[1]);fit();save()}
+    });
+  }
+  function removeImage(im){
+    dialog(L('Smazat obrázek?'),[h('p',null,L('Obrázek se ze zápisku odstraní. Tohle nejde vrátit.'))],L('Smazat'),()=>{
+      body.imgs=body.imgs.filter(i=>i.id!==im.id);save();fit();tools();dropImage(im);
+    });
+  }
+  async function addImages(files){
+    let added=null;
+    for(const file of files){
+      if(!file.type.startsWith('image/')){toast(L('Vložit jde jen obrázek: {name}',{name:file.name}));continue}
+      if(file.size>30*1024*1024){toast(L('Obrázek je větší než 30 MB.'));continue}
+      toast(L('Vkládám obrázek…'));
+      let small;try{small=await shrink(file)}catch{toast(L('Tenhle obrázek se nepodařilo otevřít.'));continue}
+      const id=uid();let stored;
+      try{stored=await storeImage(id,small.blob)}catch{toast(L('Obrázek se nepodařilo uložit.'));continue}
+      // zápisek mezitím mohl někdo zavřít
+      if(route!==here){dropImage({id,...stored});return}
+      // nový obrázek přijde pod dosavadní obsah
+      ta.style.height='0';const textEnd=ta.value?ta.scrollHeight-24:0;
+      const inkEnd=body.ink.reduce((m,k)=>{for(let i=1;i<k.p.length;i+=3)m=Math.max(m,k.p[i]);return m},0);
+      const top=Math.round(Math.max(inkEnd,textEnd/scale(),imgBottom(body.imgs))+16);
+      const k=Math.min(1,Math.min(480,width()-32)/small.w,520/small.h);
+      const w=Math.round(small.w*k),hh=Math.round(small.h*k);
+      added={id,x:Math.round((width()-w)/2),y:top,w,h:hh,...stored};
+      body.imgs.push(added);H=0;fit();save();
+    }
+    if(added){
+      $('#toast').hidden=true;tool='img';ta.blur();tools();
+      figs.get(added.id)?.grip.scrollIntoView({block:'nearest'});
+      toast(L('Obrázek přesuneš tažením, velikost změníš za roh.'));
+    }
+  }
+  const pick=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,class:'pick',onchange:e=>addImages([...e.target.files])});
+  const paste=e=>{
+    const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));
+    if(files.length&&!$('#dlg').open){e.preventDefault();addImages(files)}
+  };
+  document.addEventListener('paste',paste);
+  box.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
+  box.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();addImages([...e.dataTransfer.files])}});
+
+  noteApi={
+    insert(text){
+      const a=ta.selectionStart,z=ta.selectionEnd;
+      ta.setRangeText(text,a,z,'end');body.text=ta.value;fit();save();toast(L('Vloženo do zápisku.'));
+    },
+    math(){mathOn=!mathOn;autoMath=mathOn;tools();if(mathOn)mathPanelEl.scrollIntoView({block:'nearest'})},
+    draw(strokes){
+      // graf přijde pod dosavadní text i kresbu
+      ta.style.height='0';const textEnd=ta.value?ta.scrollHeight:0;
+      const inkEnd=body.ink.reduce((m,k)=>{for(let i=1;i<k.p.length;i+=3)m=Math.max(m,k.p[i]);return m},0);
+      const top=Math.round(Math.max(inkEnd,textEnd/scale(),imgBottom(body.imgs))+30);
+      for(const k of strokes){for(let i=1;i<k.p.length;i+=3)k.p[i]+=top;body.ink.push(k)}
+      redo.length=0;H=0;fit();draw();save();
+      $('#main').scrollTop+=cv.getBoundingClientRect().top+top*scale()*z-140;
+    }
+  };
+  const mathPanelEl=panel;
+  view.append(title,bar,panel,box,pick,h('div',{class:'actions',style:'justify-content:center'},h('button',{onclick:longer},L('+ Prodloužit stránku'))));
+  tools();fit();draw();
+  document.fonts?.ready.then(()=>route===here&&fit());
+  const ro=new ResizeObserver(()=>{if(box.clientWidth&&paperWidth()-2!==W)fit()});ro.observe(box);
+  const theme=new MutationObserver(draw);theme.observe(document.documentElement,{attributes:true});
+  cleanup=()=>{ro.disconnect();theme.disconnect();document.removeEventListener('keydown',esc);document.removeEventListener('paste',paste);app.classList.remove('focus');pump()};
+}
+
+/* ---------- nástroje ---------- */
+let noteApi=null;
+const FUN={sin:Math.sin,cos:Math.cos,tan:Math.tan,tg:Math.tan,cotg:x=>1/Math.tan(x),sqrt:Math.sqrt,'√':Math.sqrt,'∛':Math.cbrt,log:Math.log10,ln:Math.log,abs:Math.abs};
+// vlastní vyhodnocení výrazu (bez eval); vrací funkci x -> číslo
+function compile(src,deg){
+  let s=src.toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/[·×]/g,'*').replace(/[÷:]/g,'/').replace(/−/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').replace(/π/g,'pi');
+  const t=s.match(/\d+(\.\d+)?|cotg|sqrt|sin|cos|tan|tg|log|ln|abs|pi|[√∛x e+\-*\/^()%]|./g)||[];
+  let i=0;
+  const eat=c=>t[i]===c&&++i;
+  const need=c=>{if(!eat(c)&&i<t.length)throw 0};
+  function sum(){let a=term();for(;;){if(eat('+')){const l=a,r=term();a=x=>l(x)+r(x)}else if(eat('-')){const l=a,r=term();a=x=>l(x)-r(x)}else return a}}
+  function term(){let a=unary();for(;;){
+    const l=a;
+    if(eat('*')){const r=unary();a=x=>l(x)*r(x)}else if(eat('/')){const r=unary();a=x=>l(x)/r(x)}
+    else if(i<t.length&&!['+','-',')','%','^'].includes(t[i])){const r=unary();a=x=>l(x)*r(x)}
+    else return a}}
+  function unary(){if(eat('-')){const a=unary();return x=>-a(x)}if(eat('+'))return unary();return power()}
+  function power(){let a=atom();while(eat('%')){const l=a;a=x=>l(x)/100}if(eat('^')){const l=a,r=unary();return x=>Math.pow(l(x),r(x))}return a}
+  function atom(){
+    const c=t[i++];
+    if(c===undefined)throw 0;
+    if(/^\d/.test(c)){const n=+c;return()=>n}
+    if(c==='x')return x=>x;
+    if(c==='pi')return()=>Math.PI;
+    if(c==='e')return()=>Math.E;
+    if(c==='('){const a=sum();need(')');return a}
+    if(FUN[c]){const f=FUN[c],a=power(),k=deg&&['sin','cos','tan','tg','cotg'].includes(c)?Math.PI/180:1;return x=>f(a(x)*k)}
+    throw 0;
+  }
+  const f=sum();if(i<t.length)throw 0;return f;
+}
+const wins=new Map();
+function closeTools(){for(const w of wins.values())w.remove();wins.clear()}
+function movable(el,handle){
+  let from=null;
+  handle.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select,[data-turn]'))return;e.preventDefault();handle.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();from=[e.clientX-(parseFloat(el.style.left)||r.left),e.clientY-(parseFloat(el.style.top)||r.top)]});
+  handle.addEventListener('pointermove',e=>{if(!from)return;el.style.left=Math.max(60-el.offsetWidth,Math.min(innerWidth-60,e.clientX-from[0]))+'px';el.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-from[1]))+'px'});
+  handle.addEventListener('pointerup',()=>from=null);handle.addEventListener('pointercancel',()=>from=null);
+}
+function place(key,el){
+  wins.set(key,el);document.body.append(el);
+  el.style.left=Math.max(8,(innerWidth-el.offsetWidth)/2)+'px';el.style.top=Math.max(70,(innerHeight-el.offsetHeight)/2)+'px';
+}
+function toggleTool(key,make){const w=wins.get(key);if(w){w.remove();wins.delete(key)}else make()}
+const closeBtn=key=>h('button',{type:'button','aria-label':L('Zavřít'),class:'x',onclick:()=>toggleTool(key)},'×');
+function panel(key,title,...body){
+  const head=h('div',{class:'fhead'},h('b',null,title),closeBtn(key)),el=h('div',{class:'float',role:'group','aria-label':title},head,...body);
+  movable(el,head);place(key,el);return el;
+}
+
+function calculator(){
+  let deg=true,last=null;
+  const inp=h('input',{type:'text','aria-label':L('Výraz'),inputMode:'none',placeholder:'0',onkeydown:e=>{if(e.key==='Enter')solve()}});
+  const out=h('output',null,' ');
+  const solve=()=>{
+    try{const v=compile(inp.value,deg)(0);if(!Number.isFinite(v))throw 0;
+      const res=String(+v.toPrecision(12)).replace('.',lang==='en'?'.':',');out.textContent='= '+res;last=inp.value+' = '+res;
+    }catch{out.textContent=inp.value?L('Tenhle výraz spočítat nejde.'):' ';last=null}
+  };
+  const put=v=>{const a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;inp.setRangeText(v,a,z,'end');inp.focus({preventScroll:true})};
+  const mode=h('button',{type:'button',title:L('Stupně nebo radiány'),onclick:()=>{deg=!deg;mode.textContent=deg?'DEG':'RAD';if(last)solve()}},'DEG');
+  const key=(label,fn,cls)=>h('button',{type:'button',class:cls||'',onpointerdown:e=>e.preventDefault(),onclick:fn},label);
+  const ins=(l,v=l)=>key(l,()=>put(v));
+  panel('calc',L('Kalkulačka'),inp,out,h('div',{class:'calc'},
+    ins('sin','sin('),ins('cos','cos('),ins('tan','tan('),ins('log','log('),ins('ln','ln('),
+    ins('√','√('),ins('x²','²'),ins('xʸ','^'),ins('('),ins(')'),
+    ins('7'),ins('8'),ins('9'),ins('÷'),key('⌫',()=>{const a=inp.selectionStart,z=inp.selectionEnd;inp.setRangeText('',a===z?Math.max(0,a-1):a,z,'end')}),
+    ins('4'),ins('5'),ins('6'),ins('×'),key('C',()=>{inp.value='';last=null;out.textContent=' '}),
+    ins('1'),ins('2'),ins('3'),ins('−'),ins('π'),
+    ins('0'),ins(lang==='en'?'.':','),ins('%'),ins('+'),key('=',solve,'pri')),
+    h('div',{class:'duo'},mode,h('button',{type:'button',onclick:()=>{if(!noteApi)return toast(L('Nejdřív otevři zápisek.'));solve();if(last)noteApi.insert(last)}},L('Vložit do zápisku'))));
+}
+
+const CM=38;
+function ruler(){
+  let angle=0;
+  const marks=[];
+  for(let mm=0;mm<=150;mm++){const x=8+mm*CM/10,len=mm%10===0?14:mm%5===0?10:6;marks.push(`M${x.toFixed(1)} 0v${len}`)}
+  const nums=Array.from({length:16},(_,i)=>`<text x="${8+i*CM}" y="28">${i}</text>`).join('');
+  const el=h('div',{class:'ruler'});
+  el.innerHTML=`<svg width="586" height="56" aria-hidden="true"><path d="${marks.join('')}"/>${nums}</svg>`;
+  const read=h('span',null,'0°'),turn=h('button',{type:'button','data-turn':'',class:'turn','aria-label':L('Otočit pravítko (šipkami po 1°)')},'⟳');
+  const set=a=>{angle=(Math.round(a)%360+360)%360;el.style.transform=`rotate(${angle}deg)`;read.textContent=(angle>180?360-angle:angle)+'°'};
+  rotator(turn,el,()=>angle,set);
+  el.append(h('div',{class:'rbar'},turn,read,closeBtn('ruler')));
+  movable(el,el);place('ruler',el);el.style.top='170px';
+  el.line=()=>{const r=el.getBoundingClientRect(),a=angle*Math.PI/180,u=[Math.cos(a),Math.sin(a)],n=[-u[1],u[0]],c=[r.left+r.width/2,r.top+r.height/2],half=el.offsetHeight/2;
+    return{c,u,n,half,len:el.offsetWidth}};
+}
+function rotator(handle,el,get,set){
+  let start=null;
+  const at=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+  handle.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();handle.setPointerCapture(e.pointerId);start=at(e)-get()});
+  handle.addEventListener('pointermove',e=>{if(start!==null)set(at(e)-start)});
+  handle.addEventListener('pointerup',()=>start=null);handle.addEventListener('pointercancel',()=>start=null);
+  handle.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();set(get()+d)}});
+}
+// když tah začne u hrany pravítka, drží se po celou dobu na přímce
+function rulerSnap(x,y){
+  const el=wins.get('ruler');if(!el)return null;
+  const{c,u,n,half,len}=el.line(),dx=x-c[0],dy=y-c[1],along=dx*u[0]+dy*u[1],off=dx*n[0]+dy*n[1];
+  if(Math.abs(along)>len/2+20||Math.abs(Math.abs(off)-half)>22)return null;
+  const side=Math.sign(off)*(half+2),o=[c[0]+n[0]*side,c[1]+n[1]*side];
+  return(px,py)=>{const t=(px-o[0])*u[0]+(py-o[1])*u[1];return[o[0]+u[0]*t,o[1]+u[1]*t]};
+}
+
+function protractor(){
+  const R=160,C=170,xy=(d,r)=>[C+r*Math.cos(d*Math.PI/180),C-r*Math.sin(d*Math.PI/180)].map(v=>v.toFixed(1));
+  let ticks='',nums='';
+  for(let d=0;d<=180;d++){const l=d%10===0?14:d%5===0?10:6;ticks+=`M${xy(d,R)}L${xy(d,R-l)}`;if(d%10===0){const[x,y]=xy(d,R-26);nums+=`<text x="${x}" y="${+y+4}">${d}</text>`}}
+  const el=h('div',{class:'prot'});
+  el.innerHTML=`<svg width="340" height="184" viewBox="0 0 340 184"><path class="body" d="M10 ${C}A${R} ${R} 0 0 1 330 ${C}Z"/><path d="${ticks}M10 ${C}H330M${C} ${C-12}v24"/>${nums}<line class="arm" x1="${C}" y1="${C}"/><circle class="knob" data-turn="" r="12" tabindex="0" role="slider" aria-label="${L('Měřené rameno')}" aria-valuemin="0" aria-valuemax="180"/></svg>`;
+  const svg=el.firstChild,arm=svg.querySelector('.arm'),knob=svg.querySelector('.knob'),read=h('b'),turn=h('button',{type:'button','data-turn':'',class:'turn','aria-label':L('Otočit úhloměr')},'⟳');
+  let val=45,rot=0,drag=false;
+  const set=v=>{val=Math.round(Math.max(0,Math.min(180,v)));const[x,y]=xy(val,R);arm.setAttribute('x2',x);arm.setAttribute('y2',y);knob.setAttribute('cx',x);knob.setAttribute('cy',y);knob.setAttribute('aria-valuenow',val);read.textContent=val+'°'};
+  const setRot=a=>{rot=Math.round(a);el.style.transform=`rotate(${rot}deg)`};
+  knob.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();knob.setPointerCapture(e.pointerId);drag=true});
+  knob.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect(),a=-rot*Math.PI/180,dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    // souřadnice v neotočeném úhloměru
+    const x=dx*Math.cos(a)-dy*Math.sin(a)+el.offsetWidth/2,y=dx*Math.sin(a)+dy*Math.cos(a)+el.offsetHeight/2;
+    const d=Math.atan2(C-y,x-C)*180/Math.PI;set(d<-90?180:d)});
+  knob.addEventListener('pointerup',()=>drag=false);knob.addEventListener('pointercancel',()=>drag=false);
+  knob.addEventListener('keydown',e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(d){e.preventDefault();set(val+d)}});
+  rotator(turn,el,()=>rot,setRot);
+  el.append(h('div',{class:'rbar'},turn,read,closeBtn('prot')));
+  set(val);movable(el,el);place('prot',el);el.style.top=Math.min(innerHeight-240,330)+'px';
+}
+
+const FCOL=[1,2,3];
+function graph(){
+  let range=5;
+  const cv=h('canvas',{width:640,height:640,'aria-label':L('Graf funkcí')});
+  const inputs=['x^2','',''].map((v,i)=>h('input',{type:'text',value:v,'aria-label':L('Funkce {n}',{n:i+1}),placeholder:['f(x) = x^2','g(x) = 2x + 1','h(x) = sin x'][i],style:'border-left:5px solid '+PEN[FCOL[i]][1],oninput:()=>draw()}));
+  const err=h('p',{class:'hint',style:'margin:0'});
+  // body křivek v jednotkách grafu; přerušení tam, kde funkce neexistuje nebo uteče z obrazu
+  function curves(){
+    const bad=[];
+    const out=inputs.map((inp,i)=>{
+      if(!inp.value.trim())return[];
+      let f;try{f=compile(inp.value.replace(/^\s*[fgh]\(x\)\s*=|^\s*y\s*=/i,''),false)}catch{bad.push(i+1);return[]}
+      const segs=[];let seg=[],prev=null;
+      for(let k=0;k<=400;k++){
+        const x=-range+k*range/200,y=f(x),ok=Number.isFinite(y)&&Math.abs(y)<=range&&(prev===null||Math.abs(y-prev)<range);
+        if(ok)seg.push([x,y]);else{if(seg.length>1)segs.push(seg);seg=[]}
+        prev=Number.isFinite(y)?y:null;
+      }
+      if(seg.length>1)segs.push(seg);return segs;
+    });
+    err.textContent=bad.length?L('Nerozumím funkci č. {n}.',{n:bad.join(', ')}):L('1 dílek = 1 jednotka');
+    return out;
+  }
+  function draw(){
+    const g=cv.getContext('2d'),S=640,m=v=>S/2+v*(S/2-10)/range;
+    g.fillStyle='#fff';g.fillRect(0,0,S,S);g.lineWidth=1;g.strokeStyle='#dde2ec';g.beginPath();
+    for(let v=-range;v<=range;v++){g.moveTo(m(v),0);g.lineTo(m(v),S);g.moveTo(0,m(v));g.lineTo(S,m(v))}
+    g.stroke();g.strokeStyle='#1c1e24';g.lineWidth=2;g.beginPath();g.moveTo(0,S/2);g.lineTo(S,S/2);g.moveTo(S/2,0);g.lineTo(S/2,S);g.stroke();
+    g.fillStyle='#1c1e24';g.font='18px sans-serif';
+    const step=range>5?5:1;
+    for(let v=-range;v<=range;v+=step)if(v){g.fillText(v,m(v)-6,S/2+22);g.fillText(v,S/2+8,m(-v)+6)}
+    g.fillText('x',S-14,S/2-10);g.fillText('y',S/2-20,18);
+    curves().forEach((segs,i)=>{g.strokeStyle=PEN[FCOL[i]][1];g.lineWidth=4;g.beginPath();for(const s of segs)s.forEach(([x,y],k)=>g[k?'lineTo':'moveTo'](m(x),m(-y)));g.stroke()});
+  }
+  function insert(){
+    if(!noteApi)return toast(L('Nejdřív otevři zápisek.'));
+    const half=200,u=half/range,strokes=[];
+    const line=(pts,c,s)=>strokes.push({c,hl:0,s,p:pts.flatMap(([x,y])=>[Math.round(360+x*u),Math.round(half-y*u),30])});
+    line([[-range,0],[range,0]],0,0);line([[0,-range],[0,range]],0,0);
+    line([[range-.3,.2],[range,0],[range-.3,-.2]],0,0);line([[-.2,range-.3],[0,range],[.2,range-.3]],0,0);
+    for(let v=-range+1;v<range;v++)if(v){line([[v,-4/u],[v,4/u]],0,0);line([[-4/u,v],[4/u,v]],0,0)}
+    curves().forEach((segs,i)=>segs.forEach(s=>line(s,FCOL[i],1)));
+    noteApi.draw(strokes);toast(L('Graf je v zápisku.'));
+  }
+  const sel=select([['5',L('od −5 do 5')],['10',L('od −10 do 10')]],'5');
+  sel.onchange=()=>{range=+sel.value;draw()};
+  panel('graph',L('Šablona funkcí'),...inputs,sel,cv,err,h('button',{type:'button',class:'pri',onclick:insert},L('Vložit do zápisku')));
+  draw();
+}
+
+function toolsMenu(){
+  const item=(label,fn)=>h('button',{type:'button',class:'opt',onclick:()=>{$('#dlg').close();fn()}},L(label));
+  dialog(L('✨ Nástroje'),[h('div',null,
+    item('Kalkulačka',()=>toggleTool('calc',calculator)),
+    item('Pravítko',()=>toggleTool('ruler',ruler)),
+    item('Úhloměr',()=>toggleTool('prot',protractor)),
+    item('Šablona funkcí',()=>toggleTool('graph',graph)),
+    item('Matematické znaky',()=>noteApi?noteApi.math():toast(L('Znaky se vkládají do zápisku, nejdřív nějaký otevři.'))))]);
+}
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+async function viewDeck(view,deck){
+  view.append(...header(deck,deck.name));
+  const stage=h('div',null,L('Načítám…'));view.append(stage);
+  const here=route;let data;
+  try{data=await getBody(deck.id)}catch{}
+  if(route!==here)return;
+  if(!data)return stage.replaceChildren(L('Sadu se nepodařilo načíst. '),h('button',{onclick:render},L('Zkusit znovu')));
+  const list=data.list;
+  const quiz=deck.kind==='quiz';
+  function overview(){
+    stage.replaceChildren(
+      h('div',{class:'actions'},h('button',{class:'pri',disabled:!list.length,onclick:()=>study(shuffle([...list]))},L(quiz?'Spustit kvíz':'Začít procvičovat')),quiz?null:h('button',{onclick:()=>edit(-1)},L('Přidat kartičku'))),
+      list.length?h('div',{class:'rows'},list.map((c,i)=>h('div',{class:'row'},h('b',null,c.q),h('button',{onclick:()=>edit(i)},L(quiz?'Smazat':'Upravit'))))):h('div',{class:'empty'},L('Sada je prázdná. Přidej první kartičku.')));
+  }
+  function commit(){putBody(deck.id,{list:list.slice()});putItem(deck);overview()}
+  function edit(i){
+    if(quiz)return dialog(L('Smazat otázku?'),[h('p',null,list[i].q)],L('Smazat'),()=>{list.splice(i,1);commit()});
+    const q=h('textarea',{class:'field',rows:2,required:true,value:list[i]?.q||''}),a=h('textarea',{class:'field',rows:4,required:true,value:list[i]?.a||''});
+    dialog(L(i<0?'Nová kartička':'Upravit kartičku'),[field(L('Přední strana'),q),field(L('Zadní strana'),a),i<0?null:h('button',{type:'button',onclick:()=>{$('#dlg').close();list.splice(i,1);commit()}},L('Smazat kartičku'))].filter(Boolean),L('Uložit'),()=>{
+      const c={q:q.value.trim(),a:a.value.trim()};if(i<0)list.push(c);else list[i]=c;commit();
+    });
+  }
+  function study(run,i=0,missed=[],score=0){
+    if(i>=run.length)return stage.replaceChildren(h('div',{class:'empty'},
+      h('h3',null,L('Správně {a} z {b}',{a:score,b:run.length})),h('p',null,L(missed.length?'Projdi si ještě to, co nešlo.':'Všechno ti jde.')),
+      h('div',{class:'actions',style:'justify-content:center'},missed.length?h('button',{class:'pri',onclick:()=>study(shuffle(missed))},L('Zopakovat chyby')):null,h('button',{onclick:()=>study(shuffle([...list]))},L('Znovu všechno')),h('button',{onclick:overview},L('Zpět na sadu')))));
+    const c=run[i],prog=h('div',{class:'progress'},h('i',{style:`width:${i/run.length*100}%`}));
+    const next=ok=>study(run,i+1,ok?missed:[...missed,c],score+(ok?1:0));
+    const top=h('div',{class:'top'},h('span',{class:'status',style:'flex:1'},L('{a} z {b}',{a:i+1,b:run.length})),h('button',{onclick:overview},L('Ukončit')));
+    if(!quiz){
+      const back=h('div',{class:'face b','aria-hidden':'true'},h('span',null,c.a));
+      const card=h('button',{class:'flip','aria-label':L('Otočit kartičku'),onclick:()=>{card.classList.toggle('back');back.setAttribute('aria-hidden',!card.classList.contains('back'))}},h('div',null,h('div',{class:'face'},h('span',null,c.q)),back));
+      stage.replaceChildren(top,prog,card,h('p',{class:'hint'},L('Klepnutím kartičku otočíš.')),h('div',{class:'actions'},h('button',{onclick:()=>next(false)},L('Ještě neumím')),h('button',{class:'pri',onclick:()=>next(true)},L('Umím'))));
+    }else{
+      const after=h('div');
+      const order=shuffle(c.options.map((_,k)=>k));
+      const btns=order.map(k=>h('button',{class:'opt',onclick:()=>{
+        btns.forEach((b,j)=>{b.disabled=true;if(order[j]===c.correct)b.classList.add('good');else if(order[j]===k)b.classList.add('bad')});
+        after.append(h('p',null,L(k===c.correct?'Správně. ':'Špatně. ')+(c.why||'')),h('button',{class:'pri',onclick:()=>next(k===c.correct)},L('Pokračovat')));
+      }},c.options[k]));
+      stage.replaceChildren(top,prog,h('h3',{style:'margin-bottom:16px'},c.q),...btns,after);
+    }
+  }
+  overview();
+}
+
+/* ---------- PDF ---------- */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfReady=null;
+function loadPdfJs(){
+  const load=src=>new Promise((res,rej)=>document.head.append(h('script',{src,onload:res,onerror:rej})));
+  return pdfReady||=load(PDFJS+'pdf.min.js').then(()=>load(PDFJS+'pdf.worker.min.js')).then(()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return window.pdfjsLib}).catch(e=>{pdfReady=null;throw e});
+}
+let pdfTarget=null;
+function pickPdf(nb){pdfTarget=nb;$('#pdfIn').value='';$('#pdfIn').click()}
+$('#pdfIn').onchange=e=>{const nb=pdfTarget;if(nb)addPdfs(nb,[...e.target.files])};
+async function addPdfs(nb,files){
+  for(const f of files)await addPdf(nb,f);
+}
+async function addPdf(nb,f){
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return toast(L('Nahrát jde jen PDF: {name}',{name:f.name}));
+  if(f.size>30*1024*1024)return toast(L('PDF je větší než 30 MB. Rozděl ho na menší části.'));
+  toast(L('Nahrávám {name}…',{name:f.name}));
+  let text='',pages=0;
+  try{
+    const lib=await loadPdfJs(),doc=await lib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+    pages=doc.numPages;
+    for(let i=1;i<=pages&&text.length<60000;i++){const c=await(await doc.getPage(i)).getTextContent();text+=c.items.map(t=>t.str+(t.hasEOL?'\n':'')).join('')+'\n'}
+    doc.destroy();
+  }catch{return toast(L('Tohle PDF se nepodařilo otevřít. Není poškozené nebo zamčené heslem?'))}
+  const it={id:uid(),type:'pdf',parent:nb.id,name:f.name.replace(/\.pdf$/i,''),pages};
+  if(assets){try{it.asset=(await assets.upload(new Blob([f],{type:'application/pdf'}))).id}catch{}}
+  if(!it.asset){
+    try{await idb('put',it.id,f)}catch{return toast(L('PDF se nepodařilo uložit.'))}
+  }
+  putBody(it.id,{text:text.slice(0,60000).trim()});putItem(it);
+  toast(L(it.asset?'PDF je nahrané.':'PDF je uložené v tomto zařízení.'));
+  if(route.id===nb.id)render();
+}
+async function pdfBytes(pdf){
+  if(pdf.asset){const r=await fetch('/_blob/'+pdf.asset);if(!r.ok)throw 0;return r.arrayBuffer()}
+  const f=await idb('get',pdf.id);return f?f.arrayBuffer():null;
+}
+async function viewPdf(view,pdf){
+  const here=route,stage=h('div',null,L('Otevírám PDF…'));
+  view.append(...header(pdf,pdf.name),stage);
+  let doc=null,obs=null;
+  cleanup=()=>{obs?.disconnect();doc?.destroy()};
+  async function paint(c,i,width){
+    const p=await doc.getPage(i),v=p.getViewport({scale:width/p.getViewport({scale:1}).width});
+    c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+  }
+  try{
+    const buf=await pdfBytes(pdf);
+    if(!buf)return stage.replaceChildren(L('Tenhle soubor je uložený jen v zařízení, kde byl nahraný.'));
+    const lib=await loadPdfJs(),d=await lib.getDocument({data:buf,isEvalSupported:false}).promise;
+    if(route!==here)return d.destroy();
+    doc=d;stage.replaceChildren();
+    obs=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;obs.unobserve(en.target);paint(en.target,+en.target.dataset.n,Math.min(1600,en.target.clientWidth*(devicePixelRatio||1))).then(()=>en.target.style.aspectRatio='auto').catch(()=>{})}),{root:$('#main'),rootMargin:'600px'});
+    for(let i=1;i<=doc.numPages;i++){const c=h('canvas',{class:'pdfpage',style:'aspect-ratio:1/1.414','data-n':i,'aria-label':L('Strana {n}',{n:i})});stage.append(c);obs.observe(c)}
+  }catch{if(route===here)stage.replaceChildren(L('PDF se nepodařilo zobrazit. '),h('button',{onclick:render},L('Zkusit znovu')))}
+}
+
+/* ---------- hledání ---------- */
+const fold=s=>s.split('').map(c=>c.normalize('NFD')[0].toLowerCase()[0]).join('');
+function marked(text,words){
+  const f=fold(text),on=new Array(text.length).fill(false);
+  for(const w of words)for(let i=f.indexOf(w);i>=0;i=f.indexOf(w,i+w.length))on.fill(true,i,i+w.length);
+  const out=[];for(let i=0,j;i<text.length;i=j){for(j=i+1;j<text.length&&on[j]===on[i];j++);const part=text.slice(i,j);out.push(on[i]?h('mark',null,part):part)}
+  return out;
+}
+async function viewSearch(view){
+  const here=route,words=fold(route.q).split(/\s+/).filter(Boolean);
+  const list=h('div',{class:'rows'}),state=h('p',{class:'status'},L('Hledám…'));
+  view.append(h('div',{class:'top'},h('h2',null,L('Hledání: {q}',{q:route.q}))),state,list);
+  let found=0,failed=0;
+  for(const it of byTime([...items.values()])){
+    let text='';
+    if(['note','pdf','deck'].includes(it.type)){
+      try{const b=await getBody(it.id);text=b?.text||(b?.list||[]).map(c=>[c.q,c.a,...(c.options||[])].filter(Boolean).join(' – ')).join('\n')}catch{failed++}
+    }
+    if(route!==here)return;
+    const all=fold(it.name+' '+text);
+    if(!words.every(w=>all.includes(w)))continue;
+    found++;
+    const at=words.map(w=>fold(text).indexOf(w)).find(i=>i>=0)??-1;
+    const snippet=at<0?'':(at>50?'…':'')+text.slice(Math.max(0,at-50),at+110).replace(/\s+/g,' ');
+    list.append(h('button',{class:'row hit',onclick:()=>go(it.type,it.id)},h('b',null,marked(it.name,words)),h('small',{style:'white-space:normal'},path(it.parent).map(p=>p.name).join(' / ')),snippet?h('span',null,marked(snippet,words)):null));
+  }
+  state.textContent=(found?L('Nalezeno: {n}',{n:found}):L('Nic jsem nenašel. Rukopis se prohledávat nedá.'))+(failed?L(' Část zápisků se nepodařilo načíst.'):'');
+}
+
+/* ---------- export do PDF ---------- */
+const PW=760,PH=1056,K=1.6;
+function sheet(height){
+  const c=h('canvas',{width:PW*K,height:height*K}),g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.scale(K,K);return[c,g];
+}
+const jpeg=c=>new Promise(r=>c.toBlob(async b=>r({w:c.width,h:c.height,data:new Uint8Array(await b.arrayBuffer())}),'image/jpeg',.85));
+function wrapText(g,text,max){
+  const out=[];
+  for(const para of text.split('\n')){
+    let line='';
+    for(let word of para.split(/(?<= )/)){
+      if(line&&g.measureText((line+word).trimEnd()).width>max){out.push(line);line=''}
+      while(g.measureText(word.trimEnd()).width>max){let n=1;while(g.measureText(word.slice(0,n+1)).width<=max)n++;out.push(word.slice(0,n));word=word.slice(n)}
+      line+=word;
+    }
+    out.push(line);
+  }
+  return out;
+}
+async function notePages(note,label){
+  const b=await getBody(note.id);if(!b)throw 0;
+  const probe=sheet(10)[1];probe.font='17px Literata,Georgia,serif';
+  const lines=b.text?wrapText(probe,b.text,PW-98):[];
+  const inkY=(b.ink||[]).reduce((m,k)=>{for(let i=1;i<k.p.length;i+=3)m=Math.max(m,k.p[i]);return m},0);
+  const pictures=[];
+  for(const im of b.imgs||[]){const src=await imgSrc(im);if(src)pictures.push([im,await loadImage(src).catch(()=>null)])}
+  const n=Math.max(1,Math.ceil(Math.max(64+lines.length*32,inkY+20,imgBottom(b.imgs)+10)/PH)),out=[];
+  for(let page=0;page<n;page++){
+    const[c,g]=sheet(PH),top=page*PH;
+    g.strokeStyle='#cfd6e4';g.lineWidth=1;g.beginPath();
+    if((note.tpl||'lined')==='lined')for(let y=56;y<PH;y+=32){g.moveTo(0,y+.5);g.lineTo(PW,y+.5)}
+    if(note.tpl==='grid'){for(let y=0;y<PH;y+=16){g.moveTo(0,y+.5);g.lineTo(PW,y+.5)}for(let x=0;x<PW;x+=16){g.moveTo(x+.5,0);g.lineTo(x+.5,PH)}}
+    g.stroke();
+    for(const[im,el]of pictures)if(el)g.drawImage(el,im.x,im.y-top,im.w,im.h);
+    g.fillStyle='#1c1e24';g.font='17px Literata,Georgia,serif';
+    lines.forEach((l,i)=>{const y=53+i*32-top;if(y>0&&y<PH)g.fillText(l,49,y)});
+    g.save();g.translate(0,-top);(b.ink||[]).forEach(k=>drawStroke(g,k,'#111'));g.restore();
+    if(!page){g.fillStyle='#676b76';g.font='13px Figtree,sans-serif';g.fillText(label,49,20)}
+    out.push(await jpeg(c));
+  }
+  return out;
+}
+async function uploadedPages(pdf){
+  const buf=await pdfBytes(pdf);if(!buf)return null;
+  const lib=await loadPdfJs(),doc=await lib.getDocument({data:buf,isEvalSupported:false}).promise,out=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const p=await doc.getPage(i),v=p.getViewport({scale:1240/p.getViewport({scale:1}).width}),c=h('canvas',{width:v.width,height:v.height}),g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await p.render({canvasContext:g,viewport:v}).promise;out.push(await jpeg(c));
+  }
+  doc.destroy();return out;
+}
+function buildPdf(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+  const obj=(n,dict,stream)=>{offs[n]=len;put(`${n} 0 obj\n`);put(dict);if(stream){put('\nstream\n');put(stream);put('\nendstream')}put('\nendobj\n')};
+  put('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')}]>>`);
+  pages.forEach((p,i)=>{
+    const n=3+i*3,W=595,H=842,s=Math.min(W/p.w,H/p.h),w=p.w*s,hh=p.h*s,draw=`q ${w.toFixed(2)} 0 0 ${hh.toFixed(2)} ${((W-w)/2).toFixed(2)} ${(H-hh).toFixed(2)} cm /I Do Q`;
+    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+    obj(n+1,`<</Length ${draw.length}>>`,draw);
+    obj(n+2,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.length}>>`,p.data);
+  });
+  const x=len,total=3+pages.length*3;
+  put(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for(let n=1;n<total;n++)put(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<</Size ${total}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+function exportDialog(box){
+  const withPdf=h('input',{type:'checkbox',checked:true});
+  dialog(L('Sdílet „{name}“ v PDF',{name:box.name}),[h('p',{style:'margin:0'},L(box.type==='folder'?'Zahrne všechny sešity ve složce i podsložkách.':'Zahrne všechny zápisky v sešitu.')),h('label',{style:'display:flex;gap:8px'},withPdf,L('Přidat i nahraná PDF'))],L('Vytvořit PDF'),async()=>{
+    const books=box.type==='notebook'?[box]:[...items.values()].filter(i=>i.type==='notebook'&&isInside(i.id,box.id));
+    let cancelled=false,pages=[],missing=0;
+    const d=$('#dlg'),msg=h('p',null,L('Připravuji stránky…'));
+    d.replaceChildren(h('form',null,h('h3',null,L('Vytvářím PDF…')),msg,h('div',{class:'dact'},h('button',{type:'button',onclick:()=>{cancelled=true;d.close()}},L('Zrušit')))));
+    d.oncancel=()=>{cancelled=true};d.showModal();
+    try{
+      await document.fonts?.ready;
+      for(const nb of byName(books)){
+        for(const n of byName(kids(nb.id,'note'))){if(cancelled)return;msg.textContent=nb.name+': '+n.name;pages.push(...await notePages(n,nb.name+' / '+n.name))}
+        if(withPdf.checked)for(const f of byName(kids(nb.id,'pdf'))){if(cancelled)return;msg.textContent=nb.name+': '+f.name;const p=await uploadedPages(f).catch(()=>null);if(p)pages.push(...p);else missing++}
+      }
+    }catch{d.oncancel=null;d.close();return toast(L('PDF se nepodařilo vytvořit.'))}
+    if(cancelled)return;d.oncancel=null;d.close();
+    if(!pages.length)return toast(L('Není co sdílet, nejdřív přidej zápisek.'));
+    offer(buildPdf(pages),box.name.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'MEMORIA',pages.length,missing);
+  });
+}
+function offer(blob,name,pages,missing){
+  const filename=name+'.pdf',file=new File([blob],filename,{type:'application/pdf'});
+  const save=async()=>{
+    try{
+      if(downloads)await downloads.save({filename,data:blob});
+      else{const a=h('a',{href:URL.createObjectURL(blob),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    }catch{toast(L('Soubor se neuložil.'))}
+  };
+  let share=false;try{share=!!navigator.canShare?.({files:[file]})}catch{}
+  dialog(L('PDF je připravené'),[h('p',{style:'margin:0'},L('{name}, počet stran: {n}.',{name:filename,n:pages})+(missing?L(' Vynechaných PDF z jiného zařízení: {n}.',{n:missing}):'')),
+    h('div',{class:'duo'},h('button',{type:'button',class:'pri',onclick:save},L('Stáhnout')),share?h('button',{type:'button',onclick:()=>navigator.share({files:[file],title:name}).catch(()=>{})},L('Sdílet…')):null)]);
+}
+
+window.claude?.hot?.snapshot(()=>({route,entered}));
+const start=d=>{if(d?.route)route=d.route;boot()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
